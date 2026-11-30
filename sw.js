@@ -1,5 +1,5 @@
-const CACHE_NAME = 'workout-tracker-gh-v6';
-const ASSETS = ['./', './index.html', './manifest.json'];
+const CACHE_NAME = 'workout-tracker-gh-v7';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', function(e) {
   self.skipWaiting();
@@ -14,7 +14,8 @@ self.addEventListener('activate', function(e) {
   e.waitUntil(
     caches.keys().then(function(keys) {
       return Promise.all(
-        keys.filter(function(key) { return key !== CACHE_NAME; }).map(function(key) { return caches.delete(key); })
+        keys.filter(function(k) { return k !== CACHE_NAME; })
+            .map(function(k) { return caches.delete(k); })
       );
     }).then(function() {
       return self.clients.claim();
@@ -24,12 +25,12 @@ self.addEventListener('activate', function(e) {
 
 self.addEventListener('fetch', function(e) {
   e.respondWith(
-    fetch(e.request).then(function(response) {
-      var resClone = response.clone();
+    fetch(e.request).then(function(res) {
+      var copy = res.clone();
       caches.open(CACHE_NAME).then(function(cache) {
-        cache.put(e.request, resClone);
+        cache.put(e.request, copy);
       });
-      return response;
+      return res;
     }).catch(function() {
       return caches.match(e.request);
     })
