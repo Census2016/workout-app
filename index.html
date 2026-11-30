@@ -32,7 +32,9 @@
 
     .workout-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; position: relative; }
     .workout-title-area { flex: 1; cursor: pointer; padding-right: 12px; }
-    .workout-title-area h3 { margin: 0 0 4px 0; font-size: 1.15rem; }
+    .workout-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .workout-title-row h3 { margin: 0; font-size: 1.15rem; }
+    .duration-badge { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
     .workout-title-area p { margin: 0; font-size: 0.85rem; color: var(--muted); }
     .dots-btn { background: transparent; color: var(--muted); font-size: 1.4rem; padding: 4px 10px; line-height: 1; }
     .dropdown { position: absolute; right: 16px; top: 52px; background: #262626; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); z-index: 50; overflow: hidden; min-width: 130px; }
@@ -171,9 +173,16 @@
 
     container.innerHTML = workouts.map(function(w) {
       var plural = w.exercises.length === 1 ? '' : 's';
+      var durationBadge = w.lastDuration
+        ? '<span class="duration-badge">Last: ' + escapeHtml(w.lastDuration) + '</span>'
+        : '';
+
       return '<div class="workout-card">' +
         '<div class="workout-title-area" onclick="openActiveWorkout(\'' + w.id + '\')">' +
-          '<h3>' + escapeHtml(w.name) + '</h3>' +
+          '<div class="workout-title-row">' +
+            '<h3>' + escapeHtml(w.name) + '</h3>' +
+            durationBadge +
+          '</div>' +
           '<p>' + w.exercises.length + ' Exercise' + plural + '</p>' +
         '</div>' +
         '<button class="dots-btn" onclick="toggleDropdown(event, \'' + w.id + '\')">⋮</button>' +
@@ -216,6 +225,7 @@
       draftWorkout = {
         id: Date.now().toString(),
         name: '',
+        lastDuration: null,
         exercises: []
       };
       document.getElementById('templatePageTitle').textContent = 'New Workout Template';
@@ -301,6 +311,10 @@
     closeFinishModal();
     clearInterval(timerInterval);
     timerInterval = null;
+
+    if (timerSeconds > 0) {
+      draftWorkout.lastDuration = formatTime(timerSeconds);
+    }
 
     var idx = workouts.findIndex(function(w) { return w.id === draftWorkout.id; });
     if (idx !== -1) {
