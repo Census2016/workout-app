@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-tracker-gh-v4';
+const CACHE_NAME = 'workout-tracker-gh-v5';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', function(e) {
@@ -26,9 +26,9 @@ self.addEventListener('activate', function(e) {
 self.addEventListener('fetch', function(e) {
   e.respondWith(
     fetch(e.request).then(function(response) {
-      var clone = response.clone();
+      var resClone = response.clone();
       caches.open(CACHE_NAME).then(function(cache) {
-        cache.put(e.request, clone);
+        cache.put(e.request, resClone);
       });
       return response;
     }).catch(function() {
