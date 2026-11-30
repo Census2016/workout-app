@@ -14,7 +14,7 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .screen { display: none; min-height: 100vh; padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 90px; }
+    .screen { display: none; min-height: 100vh; padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 85px; }
     .screen.active { display: block; }
 
     button { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 0.95rem; cursor: pointer; color: #fff; background: var(--accent); }
@@ -33,9 +33,9 @@
 
     .workout-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; position: relative; }
     .workout-title-area { flex: 1; cursor: pointer; padding-right: 12px; }
-    .workout-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .workout-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
     .workout-title-row h3 { margin: 0; font-size: 1.15rem; }
-    .last-badge { font-size: 0.78rem; font-weight: 600; color: var(--green); background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .last-badge { font-size: 0.78rem; background: #1f2937; color: #93c5fd; border: 1px solid #374151; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
     .workout-title-area p { margin: 0; font-size: 0.85rem; color: var(--muted); }
     .dots-btn { background: transparent; color: var(--muted); font-size: 1.4rem; padding: 4px 10px; line-height: 1; }
     .dropdown { position: absolute; right: 16px; top: 52px; background: #262626; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); z-index: 50; overflow: hidden; min-width: 130px; }
@@ -45,27 +45,24 @@
 
     .exercise-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
     .ex-header { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .ex-name-input { font-weight: 700; font-size: 1.05rem; background: #242424; flex: 1; }
-    .rest-select { width: auto; min-width: 92px; padding: 8px 6px; font-size: 0.85rem; font-weight: 600; background: #242424; color: var(--amber); border-color: var(--border); }
-
+    .ex-name-input { font-weight: 700; font-size: 1.05rem; background: #242424; flex: 1; min-width: 0; }
+    .rest-select { width: auto; padding: 8px 6px; font-size: 0.85rem; background: #242424; color: #93c5fd; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-    th { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; padding-bottom: 6px; text-align: center; }
-    td { padding: 4px; text-align: center; vertical-align: middle; }
-    .set-num { font-weight: 700; color: var(--muted); width: 34px; }
+    th { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; padding-bottom: 6px; text-align: center; }
+    td { padding: 4px 3px; text-align: center; vertical-align: middle; }
+    .set-num { font-weight: 700; color: var(--muted); width: 32px; }
+    tr.set-done td { background: rgba(16, 185, 129, 0.12); }
+    .check-box-btn { width: 36px; height: 36px; padding: 0; border-radius: 8px; border: 2px solid var(--border); background: var(--surface); color: transparent; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; }
+    .check-box-btn.checked { background: var(--green); border-color: var(--green); color: #052e16; }
     .set-actions { display: flex; gap: 8px; }
     .set-actions button { flex: 1; }
-
-    tr.set-completed td { opacity: 0.85; }
-    tr.set-completed input { border-color: var(--green); background: rgba(16, 185, 129, 0.12); }
-    .check-box-btn { width: 36px; height: 36px; padding: 0; border-radius: 8px; background: var(--surface); border: 2px solid var(--border); color: transparent; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; }
-    .check-box-btn.checked { background: var(--green); border-color: var(--green); color: #052e16; }
 
     .top-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 20; }
     .timer-display { font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 700; color: var(--green); text-align: left; }
 
-    .rest-banner { display: none; position: fixed; bottom: 14px; left: 16px; right: 16px; max-width: 568px; margin: 0 auto; background: #1e293b; border: 2px solid var(--amber); border-radius: 12px; padding: 12px 16px; z-index: 60; box-shadow: 0 10px 25px rgba(0,0,0,0.75); align-items: center; justify-content: space-between; }
+    .rest-banner { display: none; position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 568px; background: #1e293b; border: 1px solid #3b82f6; border-radius: 12px; padding: 12px 16px; z-index: 60; box-shadow: 0 10px 25px rgba(0,0,0,0.7); align-items: center; justify-content: space-between; }
     .rest-banner.active { display: flex; }
-    .rest-countdown { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 800; color: var(--amber); }
+    .rest-countdown { font-variant-numeric: tabular-nums; font-size: 1.35rem; font-weight: 800; color: #60a5fa; }
 
     .calc-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-top: 16px; }
     .calc-table th { background: var(--surface); padding: 12px 8px; font-size: 0.85rem; color: var(--text); border-bottom: 1px solid var(--border); }
@@ -145,10 +142,10 @@
 
 <div id="restBanner" class="rest-banner">
   <div>
-    <div style="font-size:0.75rem; color:var(--muted); font-weight:700; letter-spacing:0.5px;">REST TIMER</div>
-    <div class="rest-countdown" id="restCountdownDisplay">01:00</div>
+    <div style="font-size:0.75rem; color:#93c5fd; font-weight:700; letter-spacing:0.04em;">REST INTERVAL</div>
+    <div class="rest-countdown" id="restTimerDisplay">01:00</div>
   </div>
-  <button type="button" class="sec sm" onclick="stopRestTimer()">Skip Rest</button>
+  <button type="button" class="sec sm" onclick="stopRestTimer()">Skip</button>
 </div>
 
 <div id="finishModal" class="modal-overlay">
@@ -176,7 +173,6 @@
 
   var restRemaining = 0;
   var restInterval = null;
-  var audioCtx = null;
 
   var REST_OPTIONS = [
     { sec: 15, label: '15s' },
@@ -198,7 +194,7 @@
     document.getElementById(screenId).classList.add('active');
     if (screenId !== 'screen-active') {
       document.getElementById('restBanner').classList.remove('active');
-    } else if (restRemaining > 0 && restInterval !== null) {
+    } else if (restRemaining > 0 && restInterval) {
       document.getElementById('restBanner').classList.add('active');
     }
     window.scrollTo(0, 0);
@@ -271,7 +267,7 @@
       draftWorkout = {
         id: Date.now().toString(),
         name: '',
-        lastDuration: null,
+        lastDuration: '',
         exercises: []
       };
       document.getElementById('templatePageTitle').textContent = 'New Workout Template';
@@ -353,76 +349,34 @@
     return h + ':' + m + ':' + s;
   }
 
-  function formatRestTime(totalSec) {
+  function formatShortTime(totalSec) {
     var m = String(Math.floor(totalSec / 60)).padStart(2, '0');
     var s = String(totalSec % 60).padStart(2, '0');
     return m + ':' + s;
   }
 
-  function unlockAudio() {
-    try {
-      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      if (!audioCtx) audioCtx = new AudioContextClass();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    } catch (err) {}
-  }
-
-  function playDingSound() {
-    try {
-      unlockAudio();
-      if (!audioCtx) return;
-      var now = audioCtx.currentTime;
-
-      var osc1 = audioCtx.createOscillator();
-      var gain1 = audioCtx.createGain();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(880, now);
-      gain1.gain.setValueAtTime(0.35, now);
-      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc1.connect(gain1);
-      gain1.connect(audioCtx.destination);
-      osc1.start(now);
-      osc1.stop(now + 0.6);
-
-      var osc2 = audioCtx.createOscillator();
-      var gain2 = audioCtx.createGain();
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(1318.5, now + 0.15);
-      gain2.gain.setValueAtTime(0.35, now + 0.15);
-      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
-      osc2.connect(gain2);
-      gain2.connect(audioCtx.destination);
-      osc2.start(now + 0.15);
-      osc2.stop(now + 0.9);
-    } catch (err) {}
-  }
-
   function startRestTimer(seconds) {
-    unlockAudio();
     clearInterval(restInterval);
     restRemaining = parseInt(seconds, 10) || 60;
-    document.getElementById('restCountdownDisplay').textContent = formatRestTime(restRemaining);
+    document.getElementById('restTimerDisplay').textContent = formatShortTime(restRemaining);
     document.getElementById('restBanner').classList.add('active');
 
     restInterval = setInterval(function() {
       restRemaining--;
-      if (restRemaining > 0) {
-        document.getElementById('restCountdownDisplay').textContent = formatRestTime(restRemaining);
-      } else {
+      if (restRemaining <= 0) {
         clearInterval(restInterval);
         restInterval = null;
         restRemaining = 0;
-        document.getElementById('restCountdownDisplay').textContent = '00:00';
+        document.getElementById('restTimerDisplay').textContent = '00:00';
         playDingSound();
         if (navigator.vibrate) {
-          navigator.vibrate([200, 100, 200]);
+          navigator.vibrate([250, 100, 250]);
         }
         setTimeout(function() {
-          if (restRemaining === 0) {
-            document.getElementById('restBanner').classList.remove('active');
-          }
+          document.getElementById('restBanner').classList.remove('active');
         }, 2500);
+      } else {
+        document.getElementById('restTimerDisplay').textContent = formatShortTime(restRemaining);
       }
     }, 1000);
   }
@@ -434,14 +388,36 @@
     document.getElementById('restBanner').classList.remove('active');
   }
 
-  function toggleSetCompleted(exIdx, setIdx) {
-    var ex = draftWorkout.exercises[exIdx];
-    var set = ex.sets[setIdx];
-    set.done = !set.done;
-    renderExercises('active');
+  function playDingSound() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var now = ctx.currentTime;
 
-    if (set.done) {
-      startRestTimer(ex.restSec || 60);
+      var osc1 = ctx.createOscillator();
+      var gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(880, now);
+      gain1.gain.setValueAtTime(0.35, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.7);
+
+      var osc2 = ctx.createOscillator();
+      var gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(1318.5, now + 0.12);
+      gain2.gain.setValueAtTime(0.35, now + 0.12);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.0);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.12);
+      osc2.stop(now + 1.0);
+    } catch (err) {
+      // Ignore audio errors if blocked
     }
   }
 
@@ -483,7 +459,7 @@
     draftWorkout.exercises.push({
       name: '',
       restSec: 60,
-      sets: [{ lbs: '', reps: '' }]
+      sets: [{ lbs: '', reps: '', done: false }]
     });
     renderExercises(mode);
   }
@@ -520,13 +496,14 @@
     draftWorkout.exercises[exIdx].sets[setIdx][field] = value;
   }
 
-  function buildRestSelectHtml(exIdx, selectedSec) {
-    var current = parseInt(selectedSec, 10) || 60;
-    var opts = REST_OPTIONS.map(function(o) {
-      var sel = o.sec === current ? ' selected' : '';
-      return '<option value="' + o.sec + '"' + sel + '>Rest: ' + o.label + '</option>';
-    }).join('');
-    return '<select class="rest-select" onchange="updateExerciseRest(' + exIdx + ', this.value)">' + opts + '</select>';
+  function toggleSetDone(exIdx, setIdx) {
+    var ex = draftWorkout.exercises[exIdx];
+    var set = ex.sets[setIdx];
+    set.done = !set.done;
+    renderExercises('active');
+    if (set.done) {
+      startRestTimer(ex.restSec || 60);
+    }
   }
 
   function renderExercises(mode) {
@@ -535,32 +512,39 @@
     );
 
     container.innerHTML = draftWorkout.exercises.map(function(ex, exIdx) {
+      var currentRest = ex.restSec || 60;
+      var restSelectHtml = '<select class="rest-select" title="Rest Duration" onchange="updateExerciseRest(' + exIdx + ', this.value)">' +
+        REST_OPTIONS.map(function(opt) {
+          var sel = opt.sec === currentRest ? ' selected' : '';
+          return '<option value="' + opt.sec + '"' + sel + '>Rest: ' + opt.label + '</option>';
+        }).join('') +
+      '</select>';
+
       var removeBtn = mode === 'template'
         ? '<button type="button" class="red sm" onclick="removeExerciseFromDraft(' + exIdx + ', '' + mode + '')">✕</button>'
         : '';
 
-      var restDropdown = buildRestSelectHtml(exIdx, ex.restSec);
-      var doneHeader = mode === 'active' ? '<th>DONE</th>' : '';
+      var doneHeader = mode === 'active' ? '<th style="width:42px;">DONE</th>' : '';
 
       var rowsHtml = ex.sets.map(function(s, setIdx) {
-        var rowClass = (mode === 'active' && s.done) ? ' class="set-completed"' : '';
-        var checkCell = mode === 'active'
-          ? '<td style="width:44px;"><button type="button" class="check-box-btn ' + (s.done ? 'checked' : '') + '" onclick="toggleSetCompleted(' + exIdx + ', ' + setIdx + ')">✓</button></td>'
+        var rowClass = (mode === 'active' && s.done) ? ' class="set-done"' : '';
+        var doneCell = mode === 'active'
+          ? '<td><button type="button" class="check-box-btn' + (s.done ? ' checked' : '') + '" onclick="toggleSetDone(' + exIdx + ', ' + setIdx + ')">✓</button></td>'
           : '';
 
         return '<tr' + rowClass + '>' +
           '<td class="set-num">' + (setIdx + 1) + '</td>' +
           '<td><input type="number" inputmode="decimal" placeholder="0" value="' + s.lbs + '" oninput="updateSetValue(' + exIdx + ', ' + setIdx + ', 'lbs', this.value)" /></td>' +
           '<td><input type="number" inputmode="numeric" placeholder="0" value="' + s.reps + '" oninput="updateSetValue(' + exIdx + ', ' + setIdx + ', 'reps', this.value)" /></td>' +
-          '<td style="width: 88px;"><button type="button" class="sec sm" style="width:100%;" onclick="openCalculator(' + exIdx + ', ' + setIdx + ', '' + mode + '')">Calculator</button></td>' +
-          checkCell +
+          '<td style="width: 86px;"><button type="button" class="sec sm" style="width:100%; padding:6px 4px;" onclick="openCalculator(' + exIdx + ', ' + setIdx + ', '' + mode + '')">Calculator</button></td>' +
+          doneCell +
         '</tr>';
       }).join('');
 
       return '<div class="exercise-card">' +
         '<div class="ex-header">' +
           '<input type="text" class="ex-name-input" placeholder="Exercise Name (e.g., Bench Press)" value="' + escapeHtml(ex.name) + '" oninput="updateExerciseName(' + exIdx + ', this.value)" />' +
-          restDropdown +
+          restSelectHtml +
           removeBtn +
         '</div>' +
         '<table>' +
