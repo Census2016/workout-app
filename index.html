@@ -14,7 +14,7 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
-    .screen { display: none; min-height: 100vh; padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 85px; }
+    .screen { display: none; min-height: 100vh; padding: 16px; max-width: 600px; margin: 0 auto; padding-bottom: 84px; }
     .screen.active { display: block; }
 
     button { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 0.95rem; cursor: pointer; color: #fff; background: var(--accent); }
@@ -29,48 +29,74 @@
     input, select { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; width: 100%; font-size: 1rem; }
     input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
     input[type="number"] { text-align: center; padding: 8px 4px; }
-    select.rest-select { width: auto; padding: 8px 10px; font-size: 0.85rem; font-weight: 600; color: var(--accent); }
 
+    /* Main Menu */
     .workout-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; position: relative; }
     .workout-title-area { flex: 1; cursor: pointer; padding-right: 12px; }
-    .workout-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .workout-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
     .workout-title-row h3 { margin: 0; font-size: 1.15rem; }
-    .last-badge { font-size: 0.78rem; font-weight: 600; color: var(--green); background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.35); padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+    .last-badge { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); font-size: 0.78rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; font-variant-numeric: tabular-nums; }
     .workout-title-area p { margin: 0; font-size: 0.85rem; color: var(--muted); }
     .dots-btn { background: transparent; color: var(--muted); font-size: 1.4rem; padding: 4px 10px; line-height: 1; }
-    .dropdown { position: absolute; right: 16px; top: 52px; background: #262626; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); z-index: 50; overflow: hidden; min-width: 130px; }
+    .dropdown { position: absolute; right: 16px; top: 52px; background: #262626; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); z-index: 50; overflow: hidden; min-width: 130px; display: none; }
+    .dropdown.open { display: block; }
     .dropdown div { padding: 12px 16px; cursor: pointer; font-size: 0.95rem; font-weight: 500; }
     .dropdown div:hover { background: var(--surface); }
     .dropdown div.del { color: var(--red); border-top: 1px solid var(--border); }
 
+    /* Exercise Cards & Tables */
     .exercise-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
     .ex-header { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .ex-name-input { font-weight: 700; font-size: 1.05rem; background: #242424; flex: 1; }
+    .ex-name-input { font-weight: 700; font-size: 1.02rem; background: #242424; flex: 1; min-width: 0; }
+    .rest-select { width: auto; min-width: 96px; padding: 8px 6px; font-size: 0.85rem; font-weight: 600; background: #242424; color: var(--accent); border-color: var(--border); }
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
     th { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; padding-bottom: 6px; text-align: center; }
     td { padding: 4px 3px; text-align: center; vertical-align: middle; }
-    tr.set-done td { background: rgba(16, 185, 129, 0.1); }
-    .set-num { font-weight: 700; color: var(--muted); width: 32px; }
+    tr.set-done td input { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: #ecfdf5; }
+
+    /* Set Number & PR Trophy Overlay */
+    .set-num { font-weight: 700; color: var(--muted); width: 38px; position: relative; padding-top: 12px; }
+    .trophy-badge {
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.95rem;
+      line-height: 1;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
+      pointer-events: none;
+      animation: popTrophy 0.25s ease-out;
+    }
+    @keyframes popTrophy {
+      0% { transform: translateX(-50%) scale(0.4); opacity: 0; }
+      80% { transform: translateX(-50%) scale(1.2); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
     .set-actions { display: flex; gap: 8px; }
     .set-actions button { flex: 1; }
+    .check-box-btn { width: 36px; height: 36px; padding: 0; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); color: transparent; font-size: 1.05rem; display: inline-flex; align-items: center; justify-content: center; }
+    .check-box-btn.checked { background: var(--green); border-color: var(--green); color: #052e16; }
 
-    .done-box { width: 36px; height: 36px; padding: 0; border-radius: 8px; background: var(--surface); border: 2px solid var(--border); color: transparent; font-size: 1.1rem; display: inline-flex; align-items: center; justify-content: center; }
-    .done-box.checked { background: var(--green); border-color: var(--green); color: #052e16; }
-
+    /* Active Top Bar */
     .top-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: var(--card); border: 1px solid var(--border); padding: 12px; border-radius: 12px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 20; }
     .timer-display { font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 700; color: var(--green); text-align: left; }
 
-    .rest-banner { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #18181b; border-top: 2px solid var(--accent); padding: 12px 16px; z-index: 60; box-shadow: 0 -4px 16px rgba(0,0,0,0.6); }
-    .rest-banner.active { display: block; }
-    .rest-banner-inner { max-width: 600px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .rest-countdown { font-size: 1.4rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+    /* Floating Rest Timer Banner */
+    .rest-banner { display: none; position: fixed; bottom: 12px; left: 12px; right: 12px; max-width: 576px; margin: 0 auto; background: #18181b; border: 2px solid var(--accent); border-radius: 14px; padding: 12px 16px; z-index: 60; box-shadow: 0 10px 28px rgba(0,0,0,0.75); align-items: center; justify-content: space-between; }
+    .rest-banner.active { display: flex; }
+    .rest-banner.finished { border-color: var(--green); }
+    .rest-countdown { font-variant-numeric: tabular-nums; font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+    .rest-banner.finished .rest-countdown { color: var(--green); }
 
+    /* Calculator Table */
     .calc-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-top: 16px; }
     .calc-table th { background: var(--surface); padding: 12px 8px; font-size: 0.85rem; color: var(--text); border-bottom: 1px solid var(--border); }
     .calc-table td { padding: 14px 8px; border-bottom: 1px solid var(--border); font-size: 1rem; font-weight: 600; }
     .calc-table tr:last-child td { border-bottom: none; }
     .calc-table tr:first-child td { color: var(--green); }
 
+    /* Modal */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
     .modal-overlay.active { display: flex; }
     .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; max-width: 360px; width: 100%; text-align: center; }
@@ -88,7 +114,7 @@
 
 <div id="screen-template" class="screen">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-    <button type="button" id="btnBackToMenu" class="sec sm">← Back</button>
+    <button type="button" id="btnTemplateBack" class="sec sm">← Back</button>
     <h2 id="templatePageTitle" style="margin:0; font-size:1.2rem;">New Workout Template</h2>
     <div style="width:54px;"></div>
   </div>
@@ -100,8 +126,8 @@
 
   <div id="templateExercisesContainer"></div>
 
-  <button type="button" id="btnAddTemplateEx" class="sec full">+ Add Exercise</button>
-  <button type="button" id="btnSaveTemplate" class="green full">Save Workout</button>
+  <button type="button" id="btnTemplateAddEx" class="sec full">+ Add Exercise</button>
+  <button type="button" id="btnTemplateSave" class="green full">Save Workout</button>
 </div>
 
 <div id="screen-active" class="screen">
@@ -120,7 +146,7 @@
 
 <div id="screen-calculator" class="screen">
   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
-    <button type="button" id="btnReturnCalc" class="sec">← Return</button>
+    <button type="button" id="btnCalcReturn" class="sec">← Return</button>
     <span style="font-size:0.85rem; color:var(--muted);">1RM Guidance</span>
   </div>
 
@@ -142,13 +168,11 @@
 </div>
 
 <div id="restBanner" class="rest-banner">
-  <div class="rest-banner-inner">
-    <div>
-      <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;">Rest Timer</div>
-      <div class="rest-countdown" id="restCountdownText">01:00</div>
-    </div>
-    <button type="button" id="btnSkipRest" class="sec sm">Skip Rest</button>
+  <div>
+    <div id="restLabel" style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Rest Timer</div>
+    <div id="restCountdown" class="rest-countdown">01:00</div>
   </div>
+  <button type="button" id="btnSkipRest" class="sec sm">Skip Rest</button>
 </div>
 
 <div id="finishModal" class="modal-overlay">
@@ -159,117 +183,168 @@
     </p>
     <div class="modal-btns">
       <button type="button" id="btnModalContinue" class="sec">Continue</button>
-      <button type="button" id="btnModalConfirmFinish" class="green">Finish Workout</button>
+      <button type="button" id="btnModalConfirm" class="green">Finish Workout</button>
     </div>
   </div>
 </div>
 
 <script>
 (function() {
-  var workouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
+  var workouts = [];
+  try {
+    workouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
+  } catch (e) {
+    workouts = [];
+  }
+
+  var exercisePRs = {};
+  try {
+    exercisePRs = JSON.parse(localStorage.getItem('exercise_prs') || '{}');
+  } catch (e) {
+    exercisePRs = {};
+  }
+
   var draftWorkout = null;
   var editingWorkoutId = null;
   var previousScreen = 'screen-menu';
-  var currentMode = 'template';
 
   var timerSeconds = 0;
   var timerInterval = null;
   var timerState = 'stopped';
 
-  var restRemaining = 0;
   var restInterval = null;
+  var restRemaining = 0;
 
   var REST_OPTIONS = [
-    { sec: 15, label: '15s' },
-    { sec: 30, label: '30s' },
-    { sec: 45, label: '45s' },
-    { sec: 60, label: '60s' },
-    { sec: 90, label: '90s' },
-    { sec: 120, label: '2m' },
-    { sec: 150, label: '2m 30s' },
-    { sec: 180, label: '3m' },
-    { sec: 240, label: '4m' },
-    { sec: 300, label: '5m' }
+    { val: 15, label: '15s' },
+    { val: 30, label: '30s' },
+    { val: 45, label: '45s' },
+    { val: 60, label: '60s' },
+    { val: 90, label: '90s' },
+    { val: 120, label: '2m' },
+    { val: 150, label: '2m 30s' },
+    { val: 180, label: '3m' },
+    { val: 240, label: '4m' },
+    { val: 300, label: '5m' }
   ];
 
-  function playDingSound() {
-    try {
-      var AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      var ctx = new AudioCtx();
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-      var now = ctx.currentTime;
-
-      var osc1 = ctx.createOscillator();
-      var gain1 = ctx.createGain();
-      osc1.type = 'sine';
-      osc1.frequency.setValueAtTime(880, now);
-      gain1.gain.setValueAtTime(0.4, now);
-      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-      osc1.connect(gain1);
-      gain1.connect(ctx.destination);
-      osc1.start(now);
-      osc1.stop(now + 0.6);
-
-      var osc2 = ctx.createOscillator();
-      var gain2 = ctx.createGain();
-      osc2.type = 'sine';
-      osc2.frequency.setValueAtTime(1318.5, now + 0.12);
-      gain2.gain.setValueAtTime(0.35, now + 0.12);
-      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
-      osc2.connect(gain2);
-      gain2.connect(ctx.destination);
-      osc2.start(now + 0.12);
-      osc2.stop(now + 0.85);
-    } catch (err) {}
+  function normalizeExKey(name) {
+    return String(name || '').trim().toLowerCase();
   }
 
-  function startRestTimer(seconds) {
-    stopRestTimer();
-    restRemaining = parseInt(seconds, 10) || 60;
-    updateRestDisplay();
-    document.getElementById('restBanner').classList.add('active');
-
-    restInterval = setInterval(function() {
-      restRemaining--;
-      if (restRemaining <= 0) {
-        stopRestTimer();
-        playDingSound();
-        if (navigator.vibrate) {
-          navigator.vibrate([200, 100, 200]);
+  function seedPRsFromExistingWorkouts() {
+    var changed = false;
+    for (var i = 0; i < workouts.length; i++) {
+      var w = workouts[i];
+      if (!w.exercises) continue;
+      for (var j = 0; j < w.exercises.length; j++) {
+        var ex = w.exercises[j];
+        var key = normalizeExKey(ex.name);
+        if (!key || !ex.sets) continue;
+        if (!exercisePRs[key]) {
+          exercisePRs[key] = { maxWeight: 0, bestRepsByWeight: {} };
         }
-      } else {
-        updateRestDisplay();
+        var rec = exercisePRs[key];
+        for (var k = 0; k < ex.sets.length; k++) {
+          var s = ex.sets[k];
+          var wt = parseFloat(s.lbs);
+          var rp = parseInt(s.reps, 10);
+          if (wt > 0 && rp >= 1) {
+            if (wt > rec.maxWeight) {
+              rec.maxWeight = wt;
+              changed = true;
+            }
+            var wKey = String(wt);
+            if (!rec.bestRepsByWeight[wKey] || rp > rec.bestRepsByWeight[wKey]) {
+              rec.bestRepsByWeight[wKey] = rp;
+              changed = true;
+            }
+          }
+        }
       }
-    }, 1000);
-  }
-
-  function stopRestTimer() {
-    if (restInterval) {
-      clearInterval(restInterval);
-      restInterval = null;
     }
-    document.getElementById('restBanner').classList.remove('active');
+    if (changed) {
+      savePRsToStorage();
+    }
   }
 
-  function updateRestDisplay() {
-    var m = String(Math.floor(restRemaining / 60)).padStart(2, '0');
-    var s = String(restRemaining % 60).padStart(2, '0');
-    document.getElementById('restCountdownText').textContent = m + ':' + s;
+  function savePRsToStorage() {
+    localStorage.setItem('exercise_prs', JSON.stringify(exercisePRs));
   }
 
-  function showScreen(screenId) {
-    document.querySelectorAll('.screen').forEach(function(s) {
-      s.classList.remove('active');
-    });
-    document.getElementById(screenId).classList.add('active');
-    window.scrollTo(0, 0);
+  function commitDraftPRs() {
+    if (!draftWorkout || !draftWorkout.exercises) return;
+    var changed = false;
+    for (var i = 0; i < draftWorkout.exercises.length; i++) {
+      var ex = draftWorkout.exercises[i];
+      var key = normalizeExKey(ex.name);
+      if (!key) continue;
+      if (!exercisePRs[key]) {
+        exercisePRs[key] = { maxWeight: 0, bestRepsByWeight: {} };
+      }
+      var rec = exercisePRs[key];
+      for (var j = 0; j < ex.sets.length; j++) {
+        var s = ex.sets[j];
+        var wt = parseFloat(s.lbs);
+        var rp = parseInt(s.reps, 10);
+        if (wt > 0 && rp >= 1) {
+          if (wt > rec.maxWeight) {
+            rec.maxWeight = wt;
+            changed = true;
+          }
+          var wKey = String(wt);
+          if (!rec.bestRepsByWeight[wKey] || rp > rec.bestRepsByWeight[wKey]) {
+            rec.bestRepsByWeight[wKey] = rp;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (changed) {
+      savePRsToStorage();
+    }
   }
 
-  function saveWorkoutsToStorage() {
-    localStorage.setItem('user_workouts', JSON.stringify(workouts));
+  function computeExerciseTrophies(ex) {
+    var trophies = [];
+    var key = normalizeExKey(ex.name);
+    var savedRec = key && exercisePRs[key] ? exercisePRs[key] : { maxWeight: 0, bestRepsByWeight: {} };
+
+    var runningMaxWeight = savedRec.maxWeight || 0;
+    var runningRepsByWeight = {};
+    var origMap = savedRec.bestRepsByWeight || {};
+    for (var prop in origMap) {
+      if (Object.prototype.hasOwnProperty.call(origMap, prop)) {
+        runningRepsByWeight[prop] = origMap[prop];
+      }
+    }
+
+    for (var i = 0; i < ex.sets.length; i++) {
+      var s = ex.sets[i];
+      var wt = parseFloat(s.lbs);
+      var rp = parseInt(s.reps, 10);
+      var earned = false;
+
+      if (key && wt > 0 && rp >= 1) {
+        var wKey = String(wt);
+        var isNewMaxWeight = wt > runningMaxWeight;
+        var prevBestReps = runningRepsByWeight[wKey] || 0;
+        var isMoreRepsAtWeight = prevBestReps > 0 && rp > prevBestReps;
+
+        if (isNewMaxWeight || isMoreRepsAtWeight) {
+          earned = true;
+        }
+
+        if (wt > runningMaxWeight) {
+          runningMaxWeight = wt;
+        }
+        if (!runningRepsByWeight[wKey] || rp > runningRepsByWeight[wKey]) {
+          runningRepsByWeight[wKey] = rp;
+        }
+      }
+      trophies.push(earned);
+    }
+    return trophies;
   }
 
   function escapeHtml(str) {
@@ -280,10 +355,104 @@
       .replace(/"/g, '&quot;');
   }
 
+  function formatTime(totalSec) {
+    var h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+    var m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+    var s = String(totalSec % 60).padStart(2, '0');
+    return h + ':' + m + ':' + s;
+  }
+
+  function formatMinSec(totalSec) {
+    var m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+    var s = String(totalSec % 60).padStart(2, '0');
+    return m + ':' + s;
+  }
+
+  function showScreen(screenId) {
+    var screens = document.querySelectorAll('.screen');
+    for (var i = 0; i < screens.length; i++) {
+      screens[i].classList.remove('active');
+    }
+    document.getElementById(screenId).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function saveWorkoutsToStorage() {
+    localStorage.setItem('user_workouts', JSON.stringify(workouts));
+  }
+
   function closeAllDropdowns() {
-    document.querySelectorAll('.dropdown').forEach(function(d) {
-      d.style.display = 'none';
-    });
+    var drops = document.querySelectorAll('.dropdown');
+    for (var i = 0; i < drops.length; i++) {
+      drops[i].classList.remove('open');
+    }
+  }
+
+  function playDingSound() {
+    try {
+      var AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      var ctx = new AudioCtx();
+      var now = ctx.currentTime;
+
+      var osc1 = ctx.createOscillator();
+      var gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(880, now);
+      gain1.gain.setValueAtTime(0.3, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.6);
+
+      var osc2 = ctx.createOscillator();
+      var gain2 = ctx.createGain();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(1318.5, now + 0.12);
+      gain2.gain.setValueAtTime(0.25, now + 0.12);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(now + 0.12);
+      osc2.stop(now + 0.85);
+    } catch (e) {}
+  }
+
+  function startRestTimer(seconds) {
+    clearInterval(restInterval);
+    restRemaining = parseInt(seconds, 10) || 60;
+    var banner = document.getElementById('restBanner');
+    var label = document.getElementById('restLabel');
+    var display = document.getElementById('restCountdown');
+
+    banner.classList.remove('finished');
+    banner.classList.add('active');
+    label.textContent = 'Rest Timer';
+    display.textContent = formatMinSec(restRemaining);
+
+    restInterval = setInterval(function() {
+      restRemaining--;
+      if (restRemaining > 0) {
+        display.textContent = formatMinSec(restRemaining);
+      } else {
+        clearInterval(restInterval);
+        restInterval = null;
+        display.textContent = '00:00';
+        label.textContent = 'Rest Complete!';
+        banner.classList.add('finished');
+        playDingSound();
+        if (navigator.vibrate) {
+          navigator.vibrate([200, 100, 200]);
+        }
+      }
+    }, 1000);
+  }
+
+  function stopRestTimer() {
+    clearInterval(restInterval);
+    restInterval = null;
+    document.getElementById('restBanner').classList.remove('active', 'finished');
   }
 
   function renderMainMenu() {
@@ -293,43 +462,48 @@
       return;
     }
 
-    container.innerHTML = workouts.map(function(w) {
+    var html = '';
+    for (var i = 0; i < workouts.length; i++) {
+      var w = workouts[i];
       var plural = w.exercises.length === 1 ? '' : 's';
-      var lastBadge = w.lastDuration
-        ? '<span class="last-badge">Last: ' + escapeHtml(w.lastDuration) + '</span>'
-        : '';
-
-      return '<div class="workout-card">' +
-        '<div class="workout-title-area" data-action="open-workout" data-id="' + escapeHtml(w.id) + '">' +
+      var badge = w.lastDuration ? '<span class="last-badge">Last: ' + escapeHtml(w.lastDuration) + '</span>' : '';
+      html += '<div class="workout-card">' +
+        '<div class="workout-title-area" data-action="start-workout" data-id="' + w.id + '">' +
           '<div class="workout-title-row">' +
             '<h3>' + escapeHtml(w.name) + '</h3>' +
-            lastBadge +
+            badge +
           '</div>' +
           '<p>' + w.exercises.length + ' Exercise' + plural + '</p>' +
         '</div>' +
-        '<button type="button" class="dots-btn" data-action="toggle-menu" data-id="' + escapeHtml(w.id) + '">⋮</button>' +
-        '<div id="drop-' + escapeHtml(w.id) + '" class="dropdown" style="display:none;">' +
-          '<div data-action="edit-workout" data-id="' + escapeHtml(w.id) + '">Edit</div>' +
-          '<div class="del" data-action="delete-workout" data-id="' + escapeHtml(w.id) + '">Delete</div>' +
+        '<button type="button" class="dots-btn" data-action="toggle-dots" data-id="' + w.id + '">⋮</button>' +
+        '<div id="drop-' + w.id + '" class="dropdown">' +
+          '<div data-action="edit-workout" data-id="' + w.id + '">Edit</div>' +
+          '<div class="del" data-action="delete-workout" data-id="' + w.id + '">Delete</div>' +
         '</div>' +
       '</div>';
-    }).join('');
+    }
+    container.innerHTML = html;
   }
 
   function openTemplateEditor(workoutId) {
     closeAllDropdowns();
     editingWorkoutId = workoutId;
-    currentMode = 'template';
 
     if (workoutId) {
-      var found = workouts.find(function(w) { return w.id === workoutId; });
+      var found = null;
+      for (var i = 0; i < workouts.length; i++) {
+        if (workouts[i].id === workoutId) {
+          found = workouts[i];
+          break;
+        }
+      }
       draftWorkout = JSON.parse(JSON.stringify(found));
       document.getElementById('templatePageTitle').textContent = 'Edit Workout';
     } else {
       draftWorkout = {
-        id: Date.now().toString(),
+        id: String(Date.now()),
         name: '',
-        lastDuration: '',
+        lastDuration: null,
         exercises: []
       };
       document.getElementById('templatePageTitle').textContent = 'New Workout Template';
@@ -345,8 +519,13 @@
     draftWorkout.name = nameInput || 'Untitled Workout';
 
     if (editingWorkoutId) {
-      var idx = workouts.findIndex(function(w) { return w.id === editingWorkoutId; });
-      if (idx !== -1) workouts[idx] = draftWorkout;
+      for (var i = 0; i < workouts.length; i++) {
+        if (workouts[i].id === editingWorkoutId) {
+          draftWorkout.lastDuration = workouts[i].lastDuration || null;
+          workouts[i] = draftWorkout;
+          break;
+        }
+      }
     } else {
       workouts.push(draftWorkout);
     }
@@ -357,17 +536,24 @@
   }
 
   function openActiveWorkout(workoutId) {
-    var found = workouts.find(function(w) { return w.id === workoutId; });
+    var found = null;
+    for (var i = 0; i < workouts.length; i++) {
+      if (workouts[i].id === workoutId) {
+        found = workouts[i];
+        break;
+      }
+    }
     if (!found) return;
 
-    currentMode = 'active';
     draftWorkout = JSON.parse(JSON.stringify(found));
-    draftWorkout.exercises.forEach(function(ex) {
-      if (!ex.restSec) ex.restSec = 60;
-      ex.sets.forEach(function(s) {
-        s.done = false;
-      });
-    });
+    for (var j = 0; j < draftWorkout.exercises.length; j++) {
+      if (!draftWorkout.exercises[j].restSec) {
+        draftWorkout.exercises[j].restSec = 60;
+      }
+      for (var k = 0; k < draftWorkout.exercises[j].sets.length; k++) {
+        draftWorkout.exercises[j].sets[k].done = false;
+      }
+    }
 
     document.getElementById('activeWorkoutTitle').textContent = draftWorkout.name;
 
@@ -375,20 +561,18 @@
     timerInterval = null;
     timerSeconds = 0;
     timerState = 'stopped';
-    stopRestTimer();
-
     document.getElementById('activeTimer').textContent = '00:00:00';
     var btn = document.getElementById('timerControlBtn');
     btn.textContent = 'Start Workout';
     btn.className = '';
 
+    stopRestTimer();
     renderExercises('active');
     showScreen('screen-active');
   }
 
   function handleTimerButton() {
     var btn = document.getElementById('timerControlBtn');
-
     if (timerState === 'stopped' || timerState === 'paused') {
       timerState = 'running';
       btn.textContent = 'Pause Workout';
@@ -406,37 +590,42 @@
     }
   }
 
-  function formatTime(totalSec) {
-    var h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-    var m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-    var s = String(totalSec % 60).padStart(2, '0');
-    return h + ':' + m + ':' + s;
-  }
-
   function confirmFinishWorkout() {
     document.getElementById('finishModal').classList.remove('active');
     clearInterval(timerInterval);
     timerInterval = null;
     stopRestTimer();
 
-    if (timerSeconds > 0) {
-      draftWorkout.lastDuration = formatTime(timerSeconds);
-    }
+    commitDraftPRs();
 
-    draftWorkout.exercises.forEach(function(ex) {
-      ex.sets.forEach(function(s) {
-        delete s.done;
-      });
-    });
-
-    var idx = workouts.findIndex(function(w) { return w.id === draftWorkout.id; });
-    if (idx !== -1) {
-      workouts[idx] = draftWorkout;
-      saveWorkoutsToStorage();
+    for (var i = 0; i < workouts.length; i++) {
+      if (workouts[i].id === draftWorkout.id) {
+        var cleanCopy = JSON.parse(JSON.stringify(draftWorkout));
+        for (var j = 0; j < cleanCopy.exercises.length; j++) {
+          for (var k = 0; k < cleanCopy.exercises[j].sets.length; k++) {
+            delete cleanCopy.exercises[j].sets[k].done;
+          }
+        }
+        cleanCopy.lastDuration = timerSeconds > 0 ? formatTime(timerSeconds) : (workouts[i].lastDuration || null);
+        workouts[i] = cleanCopy;
+        saveWorkoutsToStorage();
+        break;
+      }
     }
 
     renderMainMenu();
     showScreen('screen-menu');
+  }
+
+  function buildRestOptionsHtml(selectedVal) {
+    var current = parseInt(selectedVal, 10) || 60;
+    var out = '';
+    for (var i = 0; i < REST_OPTIONS.length; i++) {
+      var opt = REST_OPTIONS[i];
+      var sel = opt.val === current ? ' selected' : '';
+      out += '<option value="' + opt.val + '"' + sel + '>Rest: ' + opt.label + '</option>';
+    }
+    return out;
   }
 
   function renderExercises(mode) {
@@ -444,55 +633,71 @@
       mode === 'template' ? 'templateExercisesContainer' : 'activeExercisesContainer'
     );
 
-    container.innerHTML = draftWorkout.exercises.map(function(ex, exIdx) {
-      var selectedRest = parseInt(ex.restSec, 10) || 60;
-      var restOptionsHtml = REST_OPTIONS.map(function(opt) {
-        var sel = opt.sec === selectedRest ? ' selected' : '';
-        return '<option value="' + opt.sec + '"' + sel + '>Rest: ' + opt.label + '</option>';
-      }).join('');
+    var html = '';
+    for (var exIdx = 0; exIdx < draftWorkout.exercises.length; exIdx++) {
+      var ex = draftWorkout.exercises[exIdx];
+      var restSec = ex.restSec || 60;
+      var trophies = mode === 'active' ? computeExerciseTrophies(ex) : [];
 
-      var removeBtn = mode === 'template'
-        ? '<button type="button" class="red sm" data-action="remove-ex" data-ex="' + exIdx + '">✕</button>'
+      var removeExBtn = mode === 'template'
+        ? '<button type="button" class="red sm" data-action="remove-ex" data-mode="' + mode + '" data-ex="' + exIdx + '">✕</button>'
         : '';
 
-      var doneHeader = mode === 'active' ? '<th style="width:42px;">Done</th>' : '';
+      var doneHeader = mode === 'active' ? '<th style="width:42px;">DONE</th>' : '';
 
-      var rowsHtml = ex.sets.map(function(s, setIdx) {
-        var rowClass = (mode === 'active' && s.done) ? ' class="set-done"' : '';
-        var doneCell = '';
-        if (mode === 'active') {
-          var checkClass = s.done ? 'done-box checked' : 'done-box';
-          doneCell = '<td><button type="button" class="' + checkClass + '" data-action="toggle-done" data-ex="' + exIdx + '" data-set="' + setIdx + '">✓</button></td>';
-        }
+      var rowsHtml = '';
+      for (var setIdx = 0; setIdx < ex.sets.length; setIdx++) {
+        var s = ex.sets[setIdx];
+        var isDone = Boolean(s.done);
+        var hasTrophy = mode === 'active' && trophies[setIdx];
+        var trophyHtml = hasTrophy ? '<span class="trophy-badge" title="New Personal Record!">🏆</span>' : '';
 
-        return '<tr' + rowClass + '>' +
-          '<td class="set-num">' + (setIdx + 1) + '</td>' +
-          '<td><input type="number" inputmode="decimal" placeholder="0" value="' + escapeHtml(s.lbs) + '" data-field="lbs" data-ex="' + exIdx + '" data-set="' + setIdx + '" /></td>' +
-          '<td><input type="number" inputmode="numeric" placeholder="0" value="' + escapeHtml(s.reps) + '" data-field="reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" /></td>' +
-          '<td style="width: 86px;"><button type="button" class="sec sm" style="width:100%;" data-action="calc" data-ex="' + exIdx + '" data-set="' + setIdx + '">Calculator</button></td>' +
+        var doneCell = mode === 'active'
+          ? '<td><button type="button" class="check-box-btn ' + (isDone ? 'checked' : '') + '" data-action="toggle-set-done" data-ex="' + exIdx + '" data-set="' + setIdx + '">✓</button></td>'
+          : '';
+
+        rowsHtml += '<tr class="' + (isDone ? 'set-done' : '') + '">' +
+          '<td class="set-num" id="setnum-' + mode + '-' + exIdx + '-' + setIdx + '">' + trophyHtml + (setIdx + 1) + '</td>' +
+          '<td><input type="number" inputmode="decimal" placeholder="0" value="' + escapeHtml(s.lbs) + '" data-input="set-field" data-mode="' + mode + '" data-field="lbs" data-ex="' + exIdx + '" data-set="' + setIdx + '" /></td>' +
+          '<td><input type="number" inputmode="numeric" placeholder="0" value="' + escapeHtml(s.reps) + '" data-input="set-field" data-mode="' + mode + '" data-field="reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" /></td>' +
+          '<td style="width: 88px;"><button type="button" class="sec sm" style="width:100%;" data-action="open-calc" data-mode="' + mode + '" data-ex="' + exIdx + '" data-set="' + setIdx + '">Calculator</button></td>' +
           doneCell +
         '</tr>';
-      }).join('');
+      }
 
-      return '<div class="exercise-card">' +
+      html += '<div class="exercise-card">' +
         '<div class="ex-header">' +
-          '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" />' +
-          '<select class="rest-select" data-field="rest-sec" data-ex="' + exIdx + '">' + restOptionsHtml + '</select>' +
-          removeBtn +
+          '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-input="ex-name" data-mode="' + mode + '" data-ex="' + exIdx + '" />' +
+          '<select class="rest-select" data-change="ex-rest" data-ex="' + exIdx + '">' + buildRestOptionsHtml(restSec) + '</select>' +
+          removeExBtn +
         '</div>' +
         '<table>' +
           '<thead><tr><th>SET</th><th>LBS</th><th>REPS</th><th></th>' + doneHeader + '</tr></thead>' +
           '<tbody>' + rowsHtml + '</tbody>' +
         '</table>' +
         '<div class="set-actions">' +
-          '<button type="button" class="sec sm" data-action="add-set" data-ex="' + exIdx + '">+ Add Set</button>' +
-          '<button type="button" class="sec sm" data-action="remove-set" data-ex="' + exIdx + '">- Remove Set</button>' +
+          '<button type="button" class="sec sm" data-action="add-set" data-mode="' + mode + '" data-ex="' + exIdx + '">+ Add Set</button>' +
+          '<button type="button" class="sec sm" data-action="remove-set" data-mode="' + mode + '" data-ex="' + exIdx + '">- Remove Set</button>' +
         '</div>' +
       '</div>';
-    }).join('');
+    }
+    container.innerHTML = html;
   }
 
-  function openCalculator(exIdx, setIdx) {
+  function refreshExerciseTrophyBadges(exIdx) {
+    var ex = draftWorkout.exercises[exIdx];
+    if (!ex) return;
+    var trophies = computeExerciseTrophies(ex);
+    for (var setIdx = 0; setIdx < ex.sets.length; setIdx++) {
+      var cell = document.getElementById('setnum-active-' + exIdx + '-' + setIdx);
+      if (cell) {
+        var trophyHtml = trophies[setIdx] ? '<span class="trophy-badge" title="New Personal Record!">🏆</span>' : '';
+        cell.innerHTML = trophyHtml + (setIdx + 1);
+      }
+    }
+  }
+
+  function openCalculator(exIdx, setIdx, fromMode) {
     var exercise = draftWorkout.exercises[exIdx];
     var set = exercise.sets[setIdx];
     var weight = parseFloat(set.lbs);
@@ -503,12 +708,9 @@
       return;
     }
 
-    previousScreen = currentMode === 'template' ? 'screen-template' : 'screen-active';
+    previousScreen = fromMode === 'template' ? 'screen-template' : 'screen-active';
 
-    var oneRepMax = reps === 1
-      ? weight
-      : weight / (1.0278 - (0.0278 * reps));
-
+    var oneRepMax = reps === 1 ? weight : weight / (1.0278 - (0.0278 * reps));
     var tiers = [
       { pct: 100, targetReps: '1 Rep' },
       { pct: 95,  targetReps: '2 Reps' },
@@ -519,33 +721,28 @@
       { pct: 70,  targetReps: '12 Reps' }
     ];
 
-    document.getElementById('calcHeaderInfo').textContent =
-      (exercise.name || 'Exercise') + ' — Set ' + (setIdx + 1);
-    document.getElementById('calcSubInfo').textContent =
-      'Based on ' + weight + ' lbs × ' + reps + ' rep' + (reps === 1 ? '' : 's');
+    document.getElementById('calcHeaderInfo').textContent = (exercise.name || 'Exercise') + ' — Set ' + (setIdx + 1);
+    document.getElementById('calcSubInfo').textContent = 'Based on ' + weight + ' lbs × ' + reps + ' rep' + (reps === 1 ? '' : 's');
 
-    document.getElementById('calcTableBody').innerHTML = tiers.map(function(tier) {
+    var rows = '';
+    for (var i = 0; i < tiers.length; i++) {
+      var tier = tiers[i];
       var calcWeight = (oneRepMax * (tier.pct / 100)).toFixed(1);
-      return '<tr>' +
-        '<td>' + tier.pct + '%</td>' +
-        '<td>' + calcWeight + ' lbs</td>' +
-        '<td>' + tier.targetReps + '</td>' +
-      '</tr>';
-    }).join('');
-
+      rows += '<tr><td>' + tier.pct + '%</td><td>' + calcWeight + ' lbs</td><td>' + tier.targetReps + '</td></tr>';
+    }
+    document.getElementById('calcTableBody').innerHTML = rows;
     showScreen('screen-calculator');
   }
 
-  // Static Button Bindings
   document.getElementById('btnAddWorkout').addEventListener('click', function() {
     openTemplateEditor(null);
   });
 
-  document.getElementById('btnBackToMenu').addEventListener('click', function() {
+  document.getElementById('btnTemplateBack').addEventListener('click', function() {
     showScreen('screen-menu');
   });
 
-  document.getElementById('btnAddTemplateEx').addEventListener('click', function() {
+  document.getElementById('btnTemplateAddEx').addEventListener('click', function() {
     draftWorkout.exercises.push({
       name: '',
       restSec: 60,
@@ -554,7 +751,7 @@
     renderExercises('template');
   });
 
-  document.getElementById('btnSaveTemplate').addEventListener('click', saveWorkoutTemplate);
+  document.getElementById('btnTemplateSave').addEventListener('click', saveWorkoutTemplate);
   document.getElementById('timerControlBtn').addEventListener('click', handleTimerButton);
 
   document.getElementById('btnFinishWorkout').addEventListener('click', function() {
@@ -565,14 +762,15 @@
     document.getElementById('finishModal').classList.remove('active');
   });
 
-  document.getElementById('btnModalConfirmFinish').addEventListener('click', confirmFinishWorkout);
-  document.getElementById('btnReturnCalc').addEventListener('click', function() {
+  document.getElementById('btnModalConfirm').addEventListener('click', confirmFinishWorkout);
+
+  document.getElementById('btnCalcReturn').addEventListener('click', function() {
     showScreen(previousScreen);
   });
+
   document.getElementById('btnSkipRest').addEventListener('click', stopRestTimer);
 
-  // Delegated Click Events
-  document.addEventListener('click', function(e) {
+  document.body.addEventListener('click', function(e) {
     var target = e.target.closest('[data-action]');
     if (!target) {
       closeAllDropdowns();
@@ -581,70 +779,83 @@
 
     var action = target.getAttribute('data-action');
     var id = target.getAttribute('data-id');
+    var mode = target.getAttribute('data-mode');
     var exIdx = parseInt(target.getAttribute('data-ex'), 10);
     var setIdx = parseInt(target.getAttribute('data-set'), 10);
 
-    if (action === 'open-workout') {
-      openActiveWorkout(id);
-    } else if (action === 'toggle-menu') {
+    if (action === 'toggle-dots') {
       e.stopPropagation();
       var drop = document.getElementById('drop-' + id);
-      var isOpen = drop.style.display === 'block';
+      var wasOpen = drop.classList.contains('open');
       closeAllDropdowns();
-      drop.style.display = isOpen ? 'none' : 'block';
+      if (!wasOpen) drop.classList.add('open');
+      return;
+    }
+
+    closeAllDropdowns();
+
+    if (action === 'start-workout') {
+      openActiveWorkout(id);
     } else if (action === 'edit-workout') {
       openTemplateEditor(id);
     } else if (action === 'delete-workout') {
-      closeAllDropdowns();
       workouts = workouts.filter(function(w) { return w.id !== id; });
       saveWorkoutsToStorage();
       renderMainMenu();
     } else if (action === 'remove-ex') {
       draftWorkout.exercises.splice(exIdx, 1);
-      renderExercises(currentMode);
+      renderExercises(mode);
     } else if (action === 'add-set') {
       var sets = draftWorkout.exercises[exIdx].sets;
       var last = sets[sets.length - 1] || { lbs: '', reps: '' };
       sets.push({ lbs: last.lbs, reps: last.reps, done: false });
-      renderExercises(currentMode);
+      renderExercises(mode);
     } else if (action === 'remove-set') {
-      var setsList = draftWorkout.exercises[exIdx].sets;
-      if (setsList.length > 1) {
-        setsList.pop();
-        renderExercises(currentMode);
+      var exSets = draftWorkout.exercises[exIdx].sets;
+      if (exSets.length > 1) {
+        exSets.pop();
+        renderExercises(mode);
       }
-    } else if (action === 'calc') {
-      openCalculator(exIdx, setIdx);
-    } else if (action === 'toggle-done') {
+    } else if (action === 'open-calc') {
+      openCalculator(exIdx, setIdx, mode);
+    } else if (action === 'toggle-set-done') {
       var setObj = draftWorkout.exercises[exIdx].sets[setIdx];
       setObj.done = !setObj.done;
-      renderExercises(currentMode);
+      renderExercises('active');
       if (setObj.done) {
-        var restDuration = parseInt(draftWorkout.exercises[exIdx].restSec, 10) || 60;
-        startRestTimer(restDuration);
+        startRestTimer(draftWorkout.exercises[exIdx].restSec || 60);
       }
     }
   });
 
-  // Delegated Input & Change Events
-  document.addEventListener('input', function(e) {
-    var field = e.target.getAttribute('data-field');
-    if (!field || !draftWorkout) return;
-    var exIdx = parseInt(e.target.getAttribute('data-ex'), 10);
-    var setIdx = parseInt(e.target.getAttribute('data-set'), 10);
+  document.body.addEventListener('input', function(e) {
+    var target = e.target;
+    var inputType = target.getAttribute('data-input');
+    if (!inputType) return;
 
-    if (field === 'ex-name') {
-      draftWorkout.exercises[exIdx].name = e.target.value;
-    } else if (field === 'lbs' || field === 'reps') {
-      draftWorkout.exercises[exIdx].sets[setIdx][field] = e.target.value;
+    var exIdx = parseInt(target.getAttribute('data-ex'), 10);
+    var mode = target.getAttribute('data-mode');
+
+    if (inputType === 'ex-name') {
+      draftWorkout.exercises[exIdx].name = target.value;
+      if (mode === 'active') {
+        refreshExerciseTrophyBadges(exIdx);
+      }
+    } else if (inputType === 'set-field') {
+      var setIdx = parseInt(target.getAttribute('data-set'), 10);
+      var field = target.getAttribute('data-field');
+      draftWorkout.exercises[exIdx].sets[setIdx][field] = target.value;
+      if (mode === 'active') {
+        refreshExerciseTrophyBadges(exIdx);
+      }
     }
   });
 
-  document.addEventListener('change', function(e) {
-    var field = e.target.getAttribute('data-field');
-    if (field === 'rest-sec' && draftWorkout) {
-      var exIdx = parseInt(e.target.getAttribute('data-ex'), 10);
-      draftWorkout.exercises[exIdx].restSec = parseInt(e.target.value, 10) || 60;
+  document.body.addEventListener('change', function(e) {
+    var target = e.target;
+    if (target.getAttribute('data-change') === 'ex-rest') {
+      var exIdx = parseInt(target.getAttribute('data-ex'), 10);
+      draftWorkout.exercises[exIdx].restSec = parseInt(target.value, 10) || 60;
     }
   });
 
@@ -652,6 +863,7 @@
     navigator.serviceWorker.register('sw.js');
   }
 
+  seedPRsFromExistingWorkouts();
   renderMainMenu();
 })();
 </script>
