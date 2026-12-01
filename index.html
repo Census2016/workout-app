@@ -51,13 +51,11 @@
 
     .exercise-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
     .ex-header { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
-    .ex-name-input { font-weight: 700; font-size: 1.02rem; background: #242424; flex: 1; min-width: 0; }
+    .ex-name-input { font-weight: 700; font-size: 1.02rem; background: #242424; flex: 1; }
     .ex-subbar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-    .rest-select { width: auto; min-width: 92px; padding: 7px 6px; font-size: 0.82rem; font-weight: 600; background: #242424; color: var(--accent); }
-    .notes-toggle-btn { background: #242424; border: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; padding: 7px 10px; border-radius: 8px; }
-    .notes-toggle-btn.has-note { color: var(--amber); border-color: rgba(245, 158, 11, 0.45); }
-    .ex-note-box { margin-bottom: 10px; }
-    .ex-note-box textarea { font-size: 0.88rem; min-height: 58px; resize: vertical; background: #242424; }
+    .rest-select { width: auto; min-width: 96px; padding: 7px 6px; font-size: 0.82rem; font-weight: 600; background: #242424; color: var(--accent); }
+    .notes-box { margin-bottom: 10px; }
+    .notes-box textarea { font-size: 0.88rem; min-height: 60px; resize: vertical; background: #242424; }
 
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
     th { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; padding-bottom: 6px; text-align: center; }
@@ -85,28 +83,26 @@
     .calc-table tr:last-child td { border-bottom: none; }
     .calc-table tr:first-child td { color: var(--green); }
 
-    /* Option 1 Body Composition Layout */
-    .summary-card { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 8px; margin-bottom: 14px; text-align: center; }
-    .summary-tile { padding: 0 6px; border-right: 1px solid var(--border); }
-    .summary-tile:last-child { border-right: none; }
-    .summary-val { font-size: 1.35rem; font-weight: 800; color: var(--text); line-height: 1.2; font-variant-numeric: tabular-nums; }
-    .summary-val small { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
-    .summary-lbl { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 5px 0 7px 0; }
-    .delta-pill { display: inline-block; font-size: 0.75rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--muted); font-variant-numeric: tabular-nums; }
-    .delta-pill.good { background: rgba(16, 185, 129, 0.16); color: var(--green); }
-    .delta-pill.warn { background: rgba(245, 158, 11, 0.16); color: var(--amber); }
+    /* Option 1: Body Composition Summary Card */
+    .summary-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 8px; margin-bottom: 14px; display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; }
+    .summary-col { padding: 0 6px; border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .summary-col:last-child { border-right: none; }
+    .summary-val { font-size: 1.28rem; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .summary-lbl { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; margin: 4px 0 6px 0; }
+    .delta-pill { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface); color: var(--muted); font-variant-numeric: tabular-nums; }
+    .delta-pill.pos { background: rgba(16, 185, 129, 0.16); color: var(--green); }
+    .delta-pill.neg { background: rgba(239, 68, 68, 0.16); color: var(--red); }
 
-    .checkin-drawer { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 12px; margin-bottom: 14px; }
+    .weight-form-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-top: 12px; margin-bottom: 14px; }
     .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .field-label { font-size: 0.72rem; color: var(--muted); display: block; margin-bottom: 4px; text-transform: uppercase; font-weight: 600; }
     .preview-strip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; justify-content: space-around; text-align: center; margin-bottom: 10px; }
     .preview-strip div span { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
     .preview-strip div strong { font-size: 1.05rem; color: var(--green); }
-
     .weight-table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); margin-top: 14px; }
-    .weight-table th { background: var(--surface); padding: 11px 6px; font-size: 0.74rem; color: var(--muted); border-bottom: 1px solid var(--border); }
-    .weight-table td { padding: 12px 6px; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    .weight-table th { background: var(--surface); padding: 10px 6px; font-size: 0.72rem; color: var(--text); border-bottom: 1px solid var(--border); }
+    .weight-table td { padding: 11px 6px; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
     .weight-table tr:last-child td { border-bottom: none; }
 
     /* Bottom Navigation Bar */
@@ -139,32 +135,34 @@
   <div id="workoutListContainer"></div>
 </div>
 
-<!-- ==================== 2. WEIGHT & BODY COMPOSITION SCREEN ==================== -->
+<!-- ==================== 2. WEIGHT & BODY FAT SCREEN ==================== -->
 <div id="screen-weight" class="screen">
-  <h1 style="margin: 4px 0 16px 0; font-size: 1.6rem; text-align: center;">Body Composition</h1>
+  <h1 style="margin: 4px 0 16px 0; font-size: 1.6rem;">Body Composition</h1>
 
+  <!-- Summary Snapshot Card -->
   <div class="summary-card">
-    <div class="summary-tile">
-      <div class="summary-val" id="statBfVal">--%</div>
+    <div class="summary-col">
+      <div class="summary-val" id="statBfVal">-- %</div>
       <div class="summary-lbl">Body Fat</div>
-      <span class="delta-pill" id="statBfDelta">--</span>
+      <div class="delta-pill" id="statBfDelta">--</div>
     </div>
-    <div class="summary-tile">
-      <div class="summary-val" id="statLbmVal">-- <small>lbs</small></div>
+    <div class="summary-col">
+      <div class="summary-val" id="statLbmVal">-- lbs</div>
       <div class="summary-lbl">Lean Mass</div>
-      <span class="delta-pill" id="statLbmDelta">--</span>
+      <div class="delta-pill" id="statLbmDelta">--</div>
     </div>
-    <div class="summary-tile">
-      <div class="summary-val" id="statWtVal">-- <small>lbs</small></div>
+    <div class="summary-col">
+      <div class="summary-val" id="statWtVal">-- lbs</div>
       <div class="summary-lbl">Weight</div>
-      <span class="delta-pill" id="statWtDelta">--</span>
+      <div class="delta-pill" id="statWtDelta">--</div>
     </div>
   </div>
 
   <button type="button" class="full" style="margin-top:0;" id="toggleCheckInBtn">+ Log Today's Measurements</button>
 
-  <div id="checkInDrawer" class="checkin-drawer">
-    <div style="font-size:0.78rem; color:var(--muted); margin-bottom:10px; font-weight:700;">U.S. NAVY MEASUREMENTS</div>
+  <!-- Collapsible Check-In Form -->
+  <div id="checkInDrawer" class="weight-form-card" style="display:none;">
+    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px; font-weight:700;">U.S. NAVY MEASUREMENTS &amp; WEIGHT</div>
 
     <div class="form-grid-2">
       <div>
@@ -223,18 +221,18 @@
   <table class="weight-table">
     <thead>
       <tr>
-        <th>DATE</th>
-        <th>WEIGHT</th>
-        <th>BODY FAT</th>
-        <th>LEAN MASS</th>
-        <th style="width:36px;"></th>
+        <th>Date</th>
+        <th>Weight</th>
+        <th>Body Fat</th>
+        <th>Lean Mass</th>
+        <th style="width:34px;"></th>
       </tr>
     </thead>
     <tbody id="weightTableBody"></tbody>
   </table>
 </div>
 
-<!-- ==================== 3. WORKOUT TEMPLATE SCREEN ==================== -->
+<!-- ==================== 3. TEMPLATE BUILDER SCREEN ==================== -->
 <div id="screen-template" class="screen">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
     <button type="button" class="sec sm" id="templateBackBtn">← Back</button>
@@ -242,7 +240,7 @@
     <div style="width:54px;"></div>
   </div>
 
-  <div style="margin-bottom: 16px;">
+  <div style="background:var(--card); border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:16px;">
     <label style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:6px;">WORKOUT NAME</label>
     <input type="text" id="templateWorkoutName" placeholder="e.g., Push Day, Leg Day..." />
   </div>
@@ -261,15 +259,14 @@
     <div></div>
   </div>
 
-  <h2 id="activeWorkoutTitle" style="margin-top: 0; margin-bottom: 16px; font-size: 1.4rem;"></h2>
-
+  <h2 id="activeWorkoutTitle" style="margin: 0 0 14px 4px; font-size: 1.35rem;"></h2>
   <div id="activeExercisesContainer"></div>
 
-  <button type="button" class="sec full" style="margin-top: 8px;" id="activeAddExBtn">+ Add Exercise</button>
-  <button type="button" class="green full" style="margin-top: 12px;" id="finishWorkoutBtn">Finish Workout</button>
+  <button type="button" class="sec full" id="activeAddExBtn">+ Add Exercise</button>
+  <button type="button" class="green full" style="margin-top: 14px;" id="finishWorkoutBtn">Finish Workout</button>
 </div>
 
-<!-- ==================== 5. 1RM GUIDANCE SCREEN ==================== -->
+<!-- ==================== 5. 1RM CALCULATOR SCREEN ==================== -->
 <div id="screen-calculator" class="screen">
   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
     <button type="button" class="sec" id="calcReturnBtn">← Return</button>
@@ -293,13 +290,13 @@
   </table>
 </div>
 
-<!-- ==================== BOTTOM TAB BAR ==================== -->
+<!-- Persistent Bottom Nav -->
 <div id="bottomNav" class="bottom-nav active">
   <div class="nav-tab active" id="navTabWorkouts">My Workouts</div>
   <div class="nav-tab" id="navTabWeight">Weight</div>
 </div>
 
-<!-- ==================== REST COUNTDOWN BANNER ==================== -->
+<!-- Floating Rest Timer Banner -->
 <div id="restBanner" class="rest-banner">
   <div class="rest-banner-inner">
     <div>
@@ -310,7 +307,7 @@
   </div>
 </div>
 
-<!-- ==================== FINISH CONFIRMATION MODAL ==================== -->
+<!-- Finish Workout Confirmation Modal -->
 <div id="finishModal" class="modal-overlay">
   <div class="modal-box">
     <h3 style="margin-top:0;">Finish Workout?</h3>
