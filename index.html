@@ -30,8 +30,8 @@
     button.full { width: 100%; padding: 14px; font-size: 1rem; margin-top: 12px; }
     button.sm { padding: 6px 10px; font-size: 0.8rem; }
 
-    input, select { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; width: 100%; font-size: 1rem; }
-    input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+    input, select, textarea { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 8px; width: 100%; font-size: 1rem; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
     input[type="number"] { text-align: center; padding: 8px 4px; }
 
     .backup-bar { display: flex; gap: 10px; margin-bottom: 12px; }
@@ -50,9 +50,13 @@
     .dropdown div.del { color: var(--red); border-top: 1px solid var(--border); }
 
     .exercise-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 16px; }
-    .ex-header { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
-    .ex-name-input { font-weight: 700; font-size: 1.02rem; background: #242424; flex: 1; }
-    .rest-select { width: auto; min-width: 96px; padding: 9px 6px; font-size: 0.85rem; font-weight: 600; background: #242424; color: var(--accent); }
+    .ex-header { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .ex-name-input { font-weight: 700; font-size: 1.02rem; background: #242424; flex: 1; min-width: 0; }
+    .ex-subbar { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .rest-select { width: auto; min-width: 96px; padding: 6px 8px; font-size: 0.82rem; font-weight: 600; background: #242424; color: var(--accent); }
+    .note-btn.has-note { border-color: var(--amber); color: var(--amber); }
+    .ex-note-box { margin-bottom: 10px; }
+    .ex-note-box textarea { font-size: 0.88rem; min-height: 58px; resize: vertical; background: #242424; }
 
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
     th { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; padding-bottom: 6px; text-align: center; }
@@ -232,7 +236,8 @@
 
   <div id="activeExercisesContainer"></div>
 
-  <button type="button" class="green full" style="margin-top: 20px;" id="finishWorkoutBtn">Finish Workout</button>
+  <button type="button" class="sec full" id="activeAddExBtn">+ Add Exercise</button>
+  <button type="button" class="green full" id="finishWorkoutBtn">Finish Workout</button>
 </div>
 
 <div id="screen-calculator" class="screen">
@@ -286,6 +291,7 @@
   </div>
 </div>
 
-<script src="./app.js"></script>
+<script src="./workouts.js"></script>
+<script src="./bodycomp.js"></script>
 </body>
 </html>
