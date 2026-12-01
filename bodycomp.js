@@ -48,32 +48,32 @@
   function toggleHipVisibility() {
     var sexEl = document.getElementById('navySex');
     var hipWrap = document.getElementById('hipFieldWrap');
-    var gridEl = document.getElementById('circumferenceGrid');
-    if (!sexEl || !hipWrap || !gridEl) return;
+    var grid = document.getElementById('circumferenceGrid');
+    if (!sexEl || !hipWrap || !grid) return;
     var isFemale = sexEl.value === 'female';
     hipWrap.style.display = isFemale ? 'block' : 'none';
-    gridEl.style.gridTemplateColumns = isFemale ? '1fr 1fr 1fr' : '1fr 1fr';
+    grid.style.gridTemplateColumns = isFemale ? '1fr 1fr 1fr' : '1fr 1fr';
   }
 
   function updateNavyLivePreview() {
-    var sex = document.getElementById('navySex').value;
-    var h = document.getElementById('navyHeight').value;
-    var n = document.getElementById('navyNeck').value;
-    var w = document.getElementById('navyWaist').value;
-    var hp = document.getElementById('navyHip').value;
-    var wtLbs = document.getElementById('inputWeightLbs').value;
-
-    var res = calculateNavyMetrics(sex, h, n, w, hp, wtLbs);
-    var bfEl = document.getElementById('previewBf');
-    var lbmEl = document.getElementById('previewLbm');
-    if (!bfEl || !lbmEl) return;
-
+    var sexEl = document.getElementById('navySex');
+    if (!sexEl) return;
+    var res = calculateNavyMetrics(
+      sexEl.value,
+      document.getElementById('navyHeight').value,
+      document.getElementById('navyNeck').value,
+      document.getElementById('navyWaist').value,
+      document.getElementById('navyHip').value,
+      document.getElementById('inputWeightLbs').value
+    );
+    var bfOut = document.getElementById('previewBf');
+    var lbmOut = document.getElementById('previewLbm');
     if (!res) {
-      bfEl.textContent = '-- %';
-      lbmEl.textContent = '-- lbs';
+      if (bfOut) bfOut.textContent = '-- %';
+      if (lbmOut) lbmOut.textContent = '-- lbs';
     } else {
-      bfEl.textContent = res.bf.toFixed(1) + '%';
-      lbmEl.textContent = res.lbmLbs !== null ? (res.lbmLbs.toFixed(1) + ' lbs') : '-- lbs';
+      if (bfOut) bfOut.textContent = res.bf.toFixed(1) + '%';
+      if (lbmOut) lbmOut.textContent = res.lbmLbs !== null ? (res.lbmLbs.toFixed(1) + ' lbs') : '-- lbs';
     }
   }
 
@@ -89,88 +89,75 @@
     updateNavyLivePreview();
   }
 
-  function formatDelta(diff, suffix) {
+  function setDeltaBadge(el, diff, unit, lowerIsBetter) {
+    if (!el) return;
     if (diff === null || isNaN(diff) || Math.abs(diff) < 0.05) {
-      return '0.0' + suffix;
+      el.textContent = '0.0' + unit;
+      el.className = 'stat-delta neutral';
+      return;
     }
     var sign = diff > 0 ? '+' : '';
-    return sign + diff.toFixed(1) + suffix;
-  }
-
-  function applyDeltaClass(el, diff, lowerIsBetter) {
-    if (!el) return;
-    el.classList.remove('good', 'warn');
-    if (diff === null || isNaN(diff) || Math.abs(diff) < 0.05) return;
-    if (lowerIsBetter) {
-      el.classList.add(diff < 0 ? 'good' : 'warn');
-    } else {
-      el.classList.add(diff > 0 ? 'good' : 'warn');
-    }
+    el.textContent = sign + diff.toFixed(1) + unit;
+    var isGood = lowerIsBetter ? (diff < 0) : (diff > 0);
+    el.className = 'stat-delta ' + (isGood ? 'good' : 'warn');
   }
 
   function renderSummaryCard() {
-    var bfValEl = document.getElementById('statCurrentBf');
-    var bfDeltaEl = document.getElementById('statDeltaBf');
-    var lbmValEl = document.getElementById('statCurrentLbm');
-    var lbmDeltaEl = document.getElementById('statDeltaLbm');
-    var wtValEl = document.getElementById('statCurrentWeight');
-    var wtDeltaEl = document.getElementById('statDeltaWeight');
-    if (!bfValEl) return;
+    var latestBfEl = document.getElementById('statLatestBf');
+    var latestLbmEl = document.getElementById('statLatestLbm');
+    var latestWtEl = document.getElementById('statLatestWt');
+    var deltaBfEl = document.getElementById('statDeltaBf');
+    var deltaLbmEl = document.getElementById('statDeltaLbm');
+    var deltaWtEl = document.getElementById('statDeltaWt');
+
+    if (!latestBfEl) return;
 
     if (weightLogs.length === 0) {
-      bfValEl.textContent = '--%';
-      bfDeltaEl.textContent = 'No data';
-      lbmValEl.textContent = '--';
-      lbmDeltaEl.textContent = 'No data';
-      wtValEl.textContent = '--';
-      wtDeltaEl.textContent = 'No data';
-      applyDeltaClass(bfDeltaEl, null, true);
-      applyDeltaClass(lbmDeltaEl, null, false);
-      applyDeltaClass(wtDeltaEl, null, true);
+      latestBfEl.textContent = '--%';
+      latestLbmEl.textContent = '-- lbs';
+      latestWtEl.textContent = '-- lbs';
+      if (deltaBfEl) { deltaBfEl.textContent = '--'; deltaBfEl.className = 'stat-delta neutral'; }
+      if (deltaLbmEl) { deltaLbmEl.textContent = '--'; deltaLbmEl.className = 'stat-delta neutral'; }
+      if (deltaWtEl) { deltaWtEl.textContent = '--'; deltaWtEl.className = 'stat-delta neutral'; }
       return;
     }
 
     var latest = weightLogs[0];
     var oldest = weightLogs[weightLogs.length - 1];
 
-    // Weight
-    wtValEl.innerHTML = latest.lbs.toFixed(1) + '<small>lbs</small>';
-    var wtDiff = weightLogs.length > 1 ? (latest.lbs - oldest.lbs) : null;
-    wtDeltaEl.textContent = wtDiff !== null ? formatDelta(wtDiff, ' lbs') : 'Baseline';
-    applyDeltaClass(wtDeltaEl, wtDiff, true);
+    latestWtEl.textContent = latest.lbs.toFixed(1) + ' lbs';
+    setDeltaBadge(deltaWtEl, latest.lbs - oldest.lbs, ' lbs', true);
 
-    // Body Fat %
-    var bfLogs = weightLogs.filter(function(item) {
-      return typeof item.bf === 'number' && !isNaN(item.bf);
-    });
-    if (bfLogs.length > 0) {
-      var latestBf = bfLogs[0].bf;
-      var oldestBf = bfLogs[bfLogs.length - 1].bf;
-      bfValEl.textContent = latestBf.toFixed(1) + '%';
-      var bfDiff = bfLogs.length > 1 ? (latestBf - oldestBf) : null;
-      bfDeltaEl.textContent = bfDiff !== null ? formatDelta(bfDiff, '%') : 'Baseline';
-      applyDeltaClass(bfDeltaEl, bfDiff, true);
+    if (typeof latest.bf === 'number') {
+      latestBfEl.textContent = latest.bf.toFixed(1) + '%';
+      var oldestWithBf = null;
+      for (var i = weightLogs.length - 1; i >= 0; i--) {
+        if (typeof weightLogs[i].bf === 'number') {
+          oldestWithBf = weightLogs[i];
+          break;
+        }
+      }
+      setDeltaBadge(deltaBfEl, oldestWithBf ? (latest.bf - oldestWithBf.bf) : 0, '%', true);
     } else {
-      bfValEl.textContent = '--%';
-      bfDeltaEl.textContent = 'Add tape';
-      applyDeltaClass(bfDeltaEl, null, true);
+      latestBfEl.textContent = '--%';
+      deltaBfEl.textContent = '--';
+      deltaBfEl.className = 'stat-delta neutral';
     }
 
-    // Lean Body Mass
-    var lbmLogs = weightLogs.filter(function(item) {
-      return typeof item.lbmLbs === 'number' && !isNaN(item.lbmLbs);
-    });
-    if (lbmLogs.length > 0) {
-      var latestLbm = lbmLogs[0].lbmLbs;
-      var oldestLbm = lbmLogs[lbmLogs.length - 1].lbmLbs;
-      lbmValEl.innerHTML = latestLbm.toFixed(1) + '<small>lbs</small>';
-      var lbmDiff = lbmLogs.length > 1 ? (latestLbm - oldestLbm) : null;
-      lbmDeltaEl.textContent = lbmDiff !== null ? formatDelta(lbmDiff, ' lbs') : 'Baseline';
-      applyDeltaClass(lbmDeltaEl, lbmDiff, false);
+    if (typeof latest.lbmLbs === 'number') {
+      latestLbmEl.textContent = latest.lbmLbs.toFixed(1) + ' lbs';
+      var oldestWithLbm = null;
+      for (var j = weightLogs.length - 1; j >= 0; j--) {
+        if (typeof weightLogs[j].lbmLbs === 'number') {
+          oldestWithLbm = weightLogs[j];
+          break;
+        }
+      }
+      setDeltaBadge(deltaLbmEl, oldestWithLbm ? (latest.lbmLbs - oldestWithLbm.lbmLbs) : 0, ' lbs', false);
     } else {
-      lbmValEl.textContent = '--';
-      lbmDeltaEl.textContent = 'Add tape';
-      applyDeltaClass(lbmDeltaEl, null, false);
+      latestLbmEl.textContent = '-- lbs';
+      deltaLbmEl.textContent = '--';
+      deltaLbmEl.className = 'stat-delta neutral';
     }
   }
 
@@ -178,7 +165,7 @@
     var tbody = document.getElementById('weightTableBody');
     if (!tbody) return;
     if (weightLogs.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:22px;">No entries logged yet. Tap <strong>+ Log Today\'s Measurements</strong> above to start.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:20px;">No entries logged yet. Tap <strong>+ Log Today\'s Measurements</strong> above to add your first check-in.</td></tr>';
       return;
     }
     tbody.innerHTML = weightLogs.map(function(entry) {
@@ -189,34 +176,34 @@
         '<td>' + entry.lbs.toFixed(1) + ' lbs<br/><span style="color:var(--muted); font-size:0.75rem;">' + entry.kg.toFixed(1) + ' kg</span></td>' +
         '<td style="color:var(--green); font-weight:700;">' + bfText + '</td>' +
         '<td style="font-weight:600;">' + lbmText + '</td>' +
-        '<td><button type="button" class="sec sm" data-bc-action="delete-weight" data-id="' + entry.id + '">✕</button></td>' +
+        '<td><button type="button" class="sec sm" data-weight-action="delete" data-id="' + entry.id + '">✕</button></td>' +
       '</tr>';
     }).join('');
   }
 
   function renderWeightScreen() {
     weightLogs = JSON.parse(localStorage.getItem('user_weight_logs') || '[]');
-    savedProfile = JSON.parse(localStorage.getItem('user_navy_profile') || '{"sex":"male","height":"","neck":"","waist":"","hip":""}');
     renderSummaryCard();
     renderWeightTable();
   }
 
-  function openWeightTab() {
-    document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
-    var weightScreen = document.getElementById('screen-weight');
-    if (weightScreen) weightScreen.classList.add('active');
+  function toggleMeasurementDrawer(forceState) {
+    var drawer = document.getElementById('measurementDrawer');
+    var btn = document.getElementById('toggleDrawerBtn');
+    if (!drawer || !btn) return;
 
-    var nav = document.getElementById('bottomNav');
-    if (nav) nav.classList.add('active');
+    var isCurrentlyOpen = drawer.style.display === 'block' || drawer.classList.contains('open');
+    var shouldOpen = typeof forceState === 'boolean' ? forceState : !isCurrentlyOpen;
 
-    var wTab = document.getElementById('navTabWorkouts');
-    var bTab = document.getElementById('navTabWeight');
-    if (wTab) wTab.classList.remove('active');
-    if (bTab) bTab.classList.add('active');
-
-    loadNavyProfileInputs();
-    renderWeightScreen();
-    window.scrollTo(0, 0);
+    if (shouldOpen) {
+      drawer.style.display = 'block';
+      drawer.classList.add('open');
+      btn.textContent = '− Hide Measurements';
+    } else {
+      drawer.style.display = 'none';
+      drawer.classList.remove('open');
+      btn.textContent = "+ Log Today's Measurements";
+    }
   }
 
   function saveTodayWeight() {
@@ -270,13 +257,7 @@
     document.getElementById('inputWeightKg').value = '';
     updateNavyLivePreview();
     renderWeightScreen();
-
-    var drawer = document.getElementById('logDrawer');
-    var toggleBtn = document.getElementById('toggleLogDrawerBtn');
-    if (drawer && toggleBtn) {
-      drawer.classList.remove('open');
-      toggleBtn.textContent = "+ Log Today's Measurements";
-    }
+    toggleMeasurementDrawer(false);
   }
 
   function exportBackup() {
@@ -286,8 +267,8 @@
       exportedAt: new Date().toISOString(),
       workouts: JSON.parse(localStorage.getItem('user_workouts') || '[]'),
       prHistory: JSON.parse(localStorage.getItem('user_pr_history') || '{}'),
-      weightLogs: JSON.parse(localStorage.getItem('user_weight_logs') || '[]'),
-      navyProfile: JSON.parse(localStorage.getItem('user_navy_profile') || '{"sex":"male","height":"","neck":"","waist":"","hip":""}')
+      weightLogs: weightLogs,
+      navyProfile: savedProfile
     };
     var jsonStr = JSON.stringify(payload, null, 2);
     var blob = new Blob([jsonStr], { type: 'application/json' });
@@ -336,26 +317,25 @@
   function initBodyComp() {
     var navWeight = document.getElementById('navTabWeight');
     if (navWeight) {
-      navWeight.addEventListener('click', openWeightTab);
-    }
-
-    var toggleBtn = document.getElementById('toggleLogDrawerBtn');
-    var drawer = document.getElementById('logDrawer');
-    if (toggleBtn && drawer) {
-      toggleBtn.addEventListener('click', function() {
-        var isOpen = drawer.classList.toggle('open');
-        toggleBtn.textContent = isOpen ? 'Hide Measurement Form' : "+ Log Today's Measurements";
+      navWeight.addEventListener('click', function() {
+        document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
+        var weightScreen = document.getElementById('screen-weight');
+        if (weightScreen) weightScreen.classList.add('active');
+        var nav = document.getElementById('bottomNav');
+        if (nav) nav.classList.add('active');
+        var tabW = document.getElementById('navTabWorkouts');
+        if (tabW) tabW.classList.remove('active');
+        navWeight.classList.add('active');
+        renderWeightScreen();
+        window.scrollTo(0, 0);
       });
     }
 
-    var exportBtn = document.getElementById('exportBackupBtn');
-    if (exportBtn) exportBtn.addEventListener('click', exportBackup);
-
-    var importBtn = document.getElementById('importBackupBtn');
-    var importInput = document.getElementById('importFileInput');
-    if (importBtn && importInput) {
-      importBtn.addEventListener('click', function() { importInput.click(); });
-      importInput.addEventListener('change', handleImportFile);
+    var toggleBtn = document.getElementById('toggleDrawerBtn');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function() {
+        toggleMeasurementDrawer();
+      });
     }
 
     var sexEl = document.getElementById('navySex');
@@ -373,15 +353,17 @@
 
     var lbsInput = document.getElementById('inputWeightLbs');
     var kgInput = document.getElementById('inputWeightKg');
-    if (lbsInput && kgInput) {
+    if (lbsInput) {
       lbsInput.addEventListener('input', function(e) {
         var val = parseFloat(e.target.value);
-        kgInput.value = (val && val > 0) ? (val / 2.20462).toFixed(1) : '';
+        if (kgInput) kgInput.value = (val && val > 0) ? (val / 2.20462).toFixed(1) : '';
         updateNavyLivePreview();
       });
+    }
+    if (kgInput) {
       kgInput.addEventListener('input', function(e) {
         var val = parseFloat(e.target.value);
-        lbsInput.value = (val && val > 0) ? (val * 2.20462).toFixed(1) : '';
+        if (lbsInput) lbsInput.value = (val && val > 0) ? (val * 2.20462).toFixed(1) : '';
         updateNavyLivePreview();
       });
     }
@@ -389,8 +371,18 @@
     var saveBtn = document.getElementById('saveWeightBtn');
     if (saveBtn) saveBtn.addEventListener('click', saveTodayWeight);
 
+    var exportBtn = document.getElementById('exportBackupBtn');
+    if (exportBtn) exportBtn.addEventListener('click', exportBackup);
+
+    var importBtn = document.getElementById('importBackupBtn');
+    var importFile = document.getElementById('importFileInput');
+    if (importBtn && importFile) {
+      importBtn.addEventListener('click', function() { importFile.click(); });
+      importFile.addEventListener('change', handleImportFile);
+    }
+
     document.addEventListener('click', function(e) {
-      var delBtn = e.target.closest('[data-bc-action="delete-weight"]');
+      var delBtn = e.target.closest('[data-weight-action="delete"]');
       if (delBtn) {
         var id = delBtn.getAttribute('data-id');
         weightLogs = weightLogs.filter(function(item) { return item.id !== id; });
@@ -402,8 +394,6 @@
     loadNavyProfileInputs();
     renderWeightScreen();
   }
-
-  window.renderWeightScreen = renderWeightScreen;
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initBodyComp);
