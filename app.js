@@ -21,10 +21,12 @@ var REST_OPTIONS = [
   { label: '5m', sec: 300 }
 ];
 
+// Workout Timer State
 var timerSeconds = 0;
 var timerInterval = null;
 var timerState = 'stopped';
 
+// Rest Timer State
 var restSecondsLeft = 0;
 var restInterval = null;
 var audioCtx = null;
@@ -118,7 +120,7 @@ function startRestTimer(seconds) {
       restInterval = null;
       document.getElementById('restCountdownDisplay').textContent = '00:00';
       playDingSound();
-      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      if (navigator.vibrate) navigator.vibrate([250, 100, 250]);
       setTimeout(function() {
         document.getElementById('restBanner').classList.remove('active');
       }, 1500);
@@ -159,6 +161,7 @@ function saveWorkoutsToStorage() {
   localStorage.setItem('user_workouts', JSON.stringify(workouts));
 }
 
+// ==================== EXPORT / IMPORT BACKUP ====================
 function exportBackup() {
   var payload = {
     app: 'WorkoutTracker',
@@ -216,6 +219,7 @@ function handleImportFile(event) {
   reader.readAsText(file);
 }
 
+// ==================== U.S. NAVY BODY FAT & LEAN MASS ====================
 function calculateNavyMetrics(sex, heightCm, neckCm, waistCm, hipCm, weightLbs) {
   var h = parseFloat(heightCm);
   var n = parseFloat(neckCm);
@@ -428,6 +432,7 @@ function saveTodayWeight() {
   renderWeightScreen();
 }
 
+// ==================== MAIN MENU ====================
 function renderMainMenu() {
   var container = document.getElementById('workoutListContainer');
   if (workouts.length === 0) {
@@ -462,6 +467,7 @@ function closeAllDropdowns() {
   document.querySelectorAll('.dropdown').forEach(function(d) { d.style.display = 'none'; });
 }
 
+// ==================== TEMPLATE EDITOR ====================
 function openTemplateEditor(workoutId) {
   closeAllDropdowns();
   editingWorkoutId = workoutId;
@@ -501,6 +507,7 @@ function saveWorkoutTemplate() {
   showScreen('screen-menu');
 }
 
+// ==================== ACTIVE WORKOUT & PR TROPHIES ====================
 function openActiveWorkout(workoutId) {
   closeAllDropdowns();
   var found = workouts.find(function(w) { return w.id === workoutId; });
@@ -642,6 +649,16 @@ function confirmFinishWorkout() {
   showScreen('screen-menu');
 }
 
+// ==================== REORDER & RENDER EXERCISES ====================
+function moveExercise(exIdx, direction, mode) {
+  var targetIdx = exIdx + direction;
+  if (targetIdx < 0 || targetIdx >= draftWorkout.exercises.length) return;
+  var temp = draftWorkout.exercises[exIdx];
+  draftWorkout.exercises[exIdx] = draftWorkout.exercises[targetIdx];
+  draftWorkout.exercises[targetIdx] = temp;
+  renderExercises(mode);
+}
+
 function renderExercises(mode) {
   if (mode === 'active') evaluateSessionPRs();
 
@@ -649,12 +666,23 @@ function renderExercises(mode) {
     mode === 'template' ? 'templateExercisesContainer' : 'activeExercisesContainer'
   );
 
+  var totalEx = draftWorkout.exercises.length;
+
   container.innerHTML = draftWorkout.exercises.map(function(ex, exIdx) {
     var currentRest = ex.restSec || 60;
     var restOptionsHtml = REST_OPTIONS.map(function(opt) {
       var sel = opt.sec === currentRest ? ' selected' : '';
       return '<option value="' + opt.sec + '"' + sel + '>Rest: ' + opt.label + '</option>';
     }).join('');
+
+    var upDisabled = exIdx === 0 ? ' disabled style="opacity:0.35; padding:6px 8px;"' : ' style="padding:6px 8px;"';
+    var downDisabled = exIdx === totalEx - 1 ? ' disabled style="opacity:0.35; padding:6px 8px;"' : ' style="padding:6px 8px;"';
+
+    var moveBtnsHtml =
+      '<div style="display:flex; gap:4px;">' +
+        '<button type="button" class="sec sm"' + upDisabled + ' data-action="move-ex-up" data-ex="' + exIdx + '" data-mode="' + mode + '" title="Move Up">▲</button>' +
+        '<button type="button" class="sec sm"' + downDisabled + ' data-action="move-ex-down" data-ex="' + exIdx + '" data-mode="' + mode + '" title="Move Down">▼</button>' +
+      '</div>';
 
     var removeBtn = mode === 'template'
       ? '<button type="button" class="red sm" data-action="remove-ex" data-ex="' + exIdx + '" data-mode="' + mode + '">✕</button>'
@@ -679,8 +707,9 @@ function renderExercises(mode) {
     }).join('');
 
     return '<div class="exercise-card">' +
-      '<div class="ex-header">' +
-        '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" data-mode="' + mode + '" />' +
+      '<div class="ex-header" style="flex-wrap:wrap;">' +
+        moveBtnsHtml +
+        '<input type="text" class="ex-name-input" style="min-width:120px;" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" data-mode="' + mode + '" />' +
         '<select class="rest-select" data-field="rest-sec" data-ex="' + exIdx + '">' + restOptionsHtml + '</select>' +
         removeBtn +
       '</div>' +
@@ -709,6 +738,7 @@ function refreshSetTrophiesInPlace() {
   });
 }
 
+// ==================== 1RM CALCULATOR ====================
 function openCalculator(exIdx, setIdx, fromMode) {
   var exercise = draftWorkout.exercises[exIdx];
   var set = exercise.sets[setIdx];
@@ -761,6 +791,7 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+// ==================== EVENT LISTENERS ====================
 document.getElementById('navTabWorkouts').addEventListener('click', function() {
   renderMainMenu();
   showScreen('screen-menu');
@@ -864,6 +895,10 @@ document.addEventListener('click', function(e) {
     weightLogs = weightLogs.filter(function(item) { return item.id !== id; });
     localStorage.setItem('user_weight_logs', JSON.stringify(weightLogs));
     renderWeightScreen();
+  } else if (action === 'move-ex-up') {
+    moveExercise(exIdx, -1, mode);
+  } else if (action === 'move-ex-down') {
+    moveExercise(exIdx, 1, mode);
   } else if (action === 'remove-ex') {
     draftWorkout.exercises.splice(exIdx, 1);
     renderExercises(mode);
