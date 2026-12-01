@@ -5,6 +5,7 @@ var prHistory = JSON.parse(localStorage.getItem('user_pr_history') || '{}');
 var draftWorkout = null;
 var editingWorkoutId = null;
 var previousScreen = 'screen-menu';
+var returnTargetExId = null;
 var baselinePRsForSession = {};
 
 var REST_OPTIONS = [
@@ -118,6 +119,32 @@ function playDingSound() {
   } catch (err) {}
 }
 
+function playPRSound() {
+  try {
+    unlockAudio();
+    if (!audioCtx) return;
+    var now = audioCtx.currentTime;
+    var notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6 fanfare
+
+    notes.forEach(function(freq, i) {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      var start = now + (i * 0.08);
+      var dur = i === notes.length - 1 ? 0.55 : 0.22;
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.3, start);
+      gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur);
+    });
+  } catch (err) {}
+}
+
 function startRestTimer(seconds) {
   unlockAudio();
   clearInterval(restInterval);
@@ -155,7 +182,7 @@ function updateRestBannerDisplay() {
 }
 
 // ==================== NAVIGATION ====================
-function showScreen(screenId) {
+function showScreen(screenId, focusElementId) {
   document.querySelectorAll('.screen').forEach(function(s) { s.classList.remove('active'); });
   document.getElementById(screenId).classList.add('active');
 
@@ -167,12 +194,21 @@ function showScreen(screenId) {
   } else {
     nav.classList.remove('active');
   }
+
+  if (focusElementId) {
+    var targetEl = document.getElementById(focusElementId);
+    if (targetEl) {
+      targetEl.scrollIntoView({ behavior: 'auto', block: 'center' });
+      return;
+    }
+  }
   window.scrollTo(0, 0);
 }
 
 // ==================== MAIN MENU ====================
 function renderMainMenu() {
   var container = document.getElementById('workoutListContainer');
+  if (!container) return;
   if (workouts.length === 0) {
     container.innerHTML = '<div style="text-align:center; color:var(--muted); padding:40px 16px; background:var(--card); border-radius:12px; border:1px dashed var(--border);">No workouts saved yet.<br/>Tap <strong>+ Add Workout</strong> above to create your first routine.</div>';
     return;
@@ -296,7 +332,9 @@ function evaluateSessionPRs() {
     var key = normalizeExKey(ex.name);
     ex.sets.forEach(function(s) {
       s.isPR = false;
-      if (!key) return;
+      // Only award and display PR trophies once the set is checked Done
+      if (!key || !s.done) return;
+
       var wt = parseFloat(s.lbs);
       var rp = parseInt(s.reps, 10);
       if (!wt || wt <= 0 || !rp || rp < 1) return;
@@ -452,7 +490,7 @@ function renderExercises(mode) {
       '</tr>';
     }).join('');
 
-    return '<div class="exercise-card">' +
+    return '<div class="exercise-card" id="ex-card-' + mode + '-' + exIdx + '">' +
       '<div class="ex-header" style="margin-bottom:8px;">' +
         '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" data-mode="' + mode + '" />' +
         removeBtn +
@@ -501,6 +539,7 @@ function openCalculator(exIdx, setIdx, fromMode) {
   }
 
   previousScreen = fromMode === 'template' ? 'screen-template' : 'screen-active';
+  returnTargetExId = 'ex-card-' + fromMode + '-' + exIdx;
 
   var oneRepMax = reps === 1
     ? weight
@@ -571,7 +610,7 @@ document.getElementById('modalContinueBtn').addEventListener('click', function()
 document.getElementById('modalConfirmFinishBtn').addEventListener('click', confirmFinishWorkout);
 
 document.getElementById('calcReturnBtn').addEventListener('click', function() {
-  showScreen(previousScreen);
+  showScreen(previousScreen, returnTargetExId);
 });
 
 document.getElementById('skipRestBtn').addEventListener('click', stopRestTimer);
@@ -646,6 +685,9 @@ document.addEventListener('click', function(e) {
     targetSet.done = !targetSet.done;
     renderExercises('active');
     if (targetSet.done) {
+      if (targetSet.isPR) {
+        playPRSound();
+      }
       startRestTimer(draftWorkout.exercises[exIdx].restSec || 60);
     }
   }
@@ -676,3 +718,17 @@ document.addEventListener('change', function(e) {
     draftWorkout.exercises[exIdx].restSec = parseInt(e.target.value, 10) || 60;
   }
 });
+
+// ==================== INITIAL APP RENDER ====================
+function initWorkoutsApp() {
+  workouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
+  prHistory = JSON.parse(localStorage.getItem('user_pr_history') || '{}');
+  seedPRsFromExistingWorkouts();
+  renderMainMenu();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initWorkoutsApp);
+} else {
+  initWorkoutsApp();
+}

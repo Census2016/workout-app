@@ -184,13 +184,37 @@
       tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); padding:20px;">No entries logged yet.</td></tr>';
       return;
     }
-    tbody.innerHTML = weightLogs.map(function(entry) {
-      var bfText = (typeof entry.bf === 'number') ? (entry.bf.toFixed(1) + '%') : '--';
+
+    tbody.innerHTML = weightLogs.map(function(entry, idx) {
+      var bfCellHtml = '';
+      if (typeof entry.bf === 'number' && !isNaN(entry.bf)) {
+        bfCellHtml = '<td style="color:var(--green); font-weight:700;">' + entry.bf.toFixed(1) + '%</td>';
+      } else {
+        var prevLbm = null;
+        for (var j = idx + 1; j < weightLogs.length; j++) {
+          if (typeof weightLogs[j].lbmLbs === 'number' && !isNaN(weightLogs[j].lbmLbs)) {
+            prevLbm = weightLogs[j].lbmLbs;
+            break;
+          }
+        }
+
+        if (prevLbm !== null && entry.lbs > 0) {
+          var estBf = ((entry.lbs - prevLbm) / entry.lbs) * 100;
+          if (estBf >= 2 && estBf <= 70) {
+            bfCellHtml = '<td style="color:#9ca3af; font-style:italic;" title="Estimated from previous Lean Mass">' + estBf.toFixed(1) + '%</td>';
+          } else {
+            bfCellHtml = '<td></td>';
+          }
+        } else {
+          bfCellHtml = '<td></td>';
+        }
+      }
+
       var lbmText = (typeof entry.lbmLbs === 'number') ? (entry.lbmLbs.toFixed(1) + ' lbs') : '--';
       return '<tr>' +
         '<td style="font-weight:600; font-size:0.82rem;">' + escapeHtml(entry.date) + '</td>' +
         '<td>' + entry.lbs.toFixed(1) + ' lbs<br/><span style="color:var(--muted); font-size:0.75rem;">' + entry.kg.toFixed(1) + ' kg</span></td>' +
-        '<td style="color:var(--green); font-weight:700;">' + bfText + '</td>' +
+        bfCellHtml +
         '<td style="font-weight:600;">' + lbmText + '</td>' +
         '<td><button type="button" class="sec sm" data-bc-action="delete-weight" data-id="' + entry.id + '">✕</button></td>' +
       '</tr>';
