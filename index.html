@@ -39,7 +39,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding-bottom: 120px;
+      padding-bottom: 100px;
       line-height: 1.4;
     }
 
@@ -119,7 +119,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .page-header h1 {
       font-size: 1.65rem;
@@ -127,25 +127,18 @@
       letter-spacing: -0.02em;
     }
 
-    /* Quick Stats Strip (Workouts) */
-    .quick-stats-grid {
+    /* Top Backup Bar (Workouts Screen) */
+    .top-backup-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-bottom: 18px;
     }
-    .qs-pill {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .top-backup-grid button {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 0.86rem;
       border-radius: 12px;
-      padding: 11px 10px;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .qs-pill strong {
-      color: var(--text);
-      font-weight: 700;
     }
 
     /* Workout Cards */
@@ -165,7 +158,8 @@
       align-items: center;
       gap: 14px;
     }
-    .wc-icon-tile {
+    .wc-icon-tile,
+    .wc-icon-box {
       width: 48px;
       height: 48px;
       border-radius: 12px;
@@ -182,15 +176,29 @@
       min-width: 0;
       cursor: pointer;
     }
+    .wc-title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+      min-width: 0;
+    }
     .wc-main h3 {
       font-size: 1.05rem;
       font-weight: 700;
-      margin-bottom: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .wc-main p {
+    .wc-last-inline {
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wc-main p,
+    .wc-sub {
       font-size: 0.83rem;
       color: var(--muted);
     }
@@ -250,16 +258,8 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    .last-time-pill {
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 0.76rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
+    .ex-chip.muted {
+      color: var(--muted);
     }
 
     /* Active Workout Top Sticky Bar */
@@ -317,7 +317,8 @@
       gap: 10px;
       margin-bottom: 10px;
     }
-    .ex-icon-tile {
+    .ex-icon-tile,
+    .ex-header-icon {
       width: 36px;
       height: 36px;
       border-radius: 10px;
@@ -333,7 +334,7 @@
       min-width: 0;
     }
     .ex-set-subtitle {
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--muted);
       padding-left: 8px;
     }
@@ -355,7 +356,8 @@
       padding: 6px 10px;
     }
 
-    .ex-toolbar {
+    .ex-toolbar,
+    .ex-controls-row {
       display: flex;
       gap: 6px;
       align-items: center;
@@ -368,6 +370,11 @@
     .ex-note-wrap textarea {
       width: 100%;
       font-size: 0.85rem;
+      resize: vertical;
+    }
+    button.has-note {
+      border-color: var(--accent);
+      color: #93c5fd;
     }
     .rest-select {
       margin-left: auto;
@@ -417,18 +424,20 @@
       display: flex;
       align-items: center;
     }
-    .pr-inline-tag {
-      position: absolute;
-      right: 6px;
+    .pr-inline-tag,
+    .pr-tag {
+      display: inline-block;
       background: rgba(245, 158, 11, 0.18);
       color: var(--amber);
       border: 1px solid rgba(245, 158, 11, 0.4);
-      font-size: 0.62rem;
+      font-size: 0.65rem;
       font-weight: 800;
       padding: 1px 4px;
       border-radius: 4px;
+      margin-left: 4px;
     }
-    .orm-pill-btn {
+    .orm-pill-btn,
+    .orm-btn {
       width: 100%;
       background: var(--card-elevated);
       border: 1px solid var(--border);
@@ -454,11 +463,12 @@
       font-weight: 800;
     }
     .check-box-btn.is-pr {
-      background: rgba(245, 158, 11, 0.22);
+      background: rgba(245, 158, 11, 0.2);
       border-color: var(--amber);
       color: var(--amber);
     }
-    .ex-prev-footer {
+    .ex-prev-footer,
+    .prev-summary {
       font-size: 0.8rem;
       color: var(--muted);
       margin-bottom: 10px;
@@ -476,7 +486,7 @@
       position: fixed;
       left: 16px;
       right: 16px;
-      bottom: 72px;
+      bottom: 66px;
       max-width: 608px;
       margin: 0 auto;
       background: var(--card-elevated);
@@ -658,13 +668,10 @@
       font-size: 1.05rem;
       font-weight: 700;
       margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
     .history-header-row {
       display: grid;
-      grid-template-columns: 1.05fr 1.1fr 0.85fr 1.15fr;
+      grid-template-columns: 1.05fr 1.15fr 0.85fr 1.15fr;
       gap: 8px;
       padding: 0 14px 6px;
       font-size: 0.7rem;
@@ -680,7 +687,7 @@
       padding: 12px 14px;
       margin-bottom: 8px;
       display: grid;
-      grid-template-columns: 1.05fr 1.1fr 0.85fr 1.15fr;
+      grid-template-columns: 1.05fr 1.15fr 0.85fr 1.15fr;
       align-items: center;
       gap: 8px;
       cursor: pointer;
@@ -696,10 +703,11 @@
       line-height: 1.25;
       color: var(--text);
     }
-    .hist-col-wt, .hist-col-lbm {
+    .hist-wt-main {
       font-size: 0.88rem;
       font-weight: 700;
       line-height: 1.25;
+      color: var(--text);
     }
     .hist-wt-sub {
       font-size: 0.75rem;
@@ -707,7 +715,7 @@
       color: var(--muted);
     }
     .hist-col-bf {
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--text);
     }
@@ -717,18 +725,13 @@
       justify-content: space-between;
       gap: 6px;
     }
-    .hist-edit-cue {
+    .hist-edit-icon {
       color: var(--muted);
       font-size: 0.85rem;
-      opacity: 0.75;
       flex-shrink: 0;
     }
-    .history-row-card:hover .hist-edit-cue {
-      color: var(--accent);
-      opacity: 1;
-    }
 
-    /* Bottom Utility + Navigation */
+    /* Bottom Navigation */
     .bottom-dock {
       position: fixed;
       left: 0;
@@ -738,14 +741,10 @@
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
       z-index: 40;
+      display: none;
     }
-    .backup-bar {
-      max-width: 640px;
-      margin: 0 auto;
-      padding: 8px 16px 4px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .bottom-dock.active {
+      display: block;
     }
     .nav-tabs {
       max-width: 640px;
@@ -758,8 +757,8 @@
       border: none;
       border-radius: 0;
       color: var(--muted);
-      padding: 12px;
-      font-size: 0.9rem;
+      padding: 14px 12px;
+      font-size: 0.92rem;
       font-weight: 700;
       border-bottom: 2px solid transparent;
     }
@@ -812,10 +811,10 @@
         <button type="button" id="addWorkoutBtn">+ Add Workout</button>
       </div>
 
-      <div class="quick-stats-grid">
-        <div class="qs-pill"><strong id="statRoutinesCount">0</strong> Routines</div>
-        <div class="qs-pill"><strong id="statPRsCount">0</strong> PRs</div>
-        <div class="qs-pill" id="statLastSession">Last: <strong>--</strong></div>
+      <div class="top-backup-grid">
+        <button type="button" class="sec" id="exportBackupBtn">Export Backup</button>
+        <button type="button" class="sec" id="importBackupBtn">Import Backup</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;" />
       </div>
 
       <div id="workoutListContainer"></div>
@@ -967,25 +966,22 @@
       <!-- Interactive Trend Chart -->
       <div class="chart-card">
         <div class="chart-tabs" id="chartMetricTabs">
-          <button type="button" class="chart-tab active" data-metric="weight" data-chart-metric="weight">Weight</button>
-          <button type="button" class="chart-tab" data-metric="bf" data-chart-metric="bf">Body Fat %</button>
-          <button type="button" class="chart-tab" data-metric="lbm" data-chart-metric="lbm">Lean Mass</button>
+          <button type="button" class="chart-tab active" data-metric="weight">Weight</button>
+          <button type="button" class="chart-tab" data-metric="bf">Body Fat %</button>
+          <button type="button" class="chart-tab" data-metric="lbm">Lean Mass</button>
         </div>
         <div id="weightChartContainer"></div>
         <div class="range-tabs" id="chartRangeTabs">
-          <button type="button" class="range-tab" data-range="1W" data-chart-range="7">1W</button>
-          <button type="button" class="range-tab" data-range="1M" data-chart-range="30">1M</button>
-          <button type="button" class="range-tab" data-range="3M" data-chart-range="90">3M</button>
-          <button type="button" class="range-tab active" data-range="ALL" data-chart-range="all">ALL</button>
+          <button type="button" class="range-tab" data-range="1W">1W</button>
+          <button type="button" class="range-tab" data-range="1M">1M</button>
+          <button type="button" class="range-tab" data-range="3M">3M</button>
+          <button type="button" class="range-tab active" data-range="ALL">ALL</button>
         </div>
       </div>
 
       <!-- Recent History List -->
-      <div class="history-section-title">
-        <span>Recent History</span>
-        <span style="font-size:0.75rem; font-weight:500; color:var(--muted);">Tap a row to edit</span>
-      </div>
-      <div class="history-header-row">
+      <div class="history-section-title">Recent History</div>
+      <div class="history-header-row" id="weightHistoryHeader">
         <div>Date</div>
         <div>Weight</div>
         <div>Body Fat</div>
@@ -1004,13 +1000,8 @@
     <button type="button" class="sec sm" id="skipRestBtn">Skip</button>
   </div>
 
-  <!-- Bottom Utility & Nav Bar -->
-  <div id="bottomNav" class="bottom-dock">
-    <div class="backup-bar" id="backupUtilityBar">
-      <button type="button" class="sec sm" id="exportBackupBtn">Export Backup</button>
-      <button type="button" class="sec sm" id="importBackupBtn">Import Backup</button>
-      <input type="file" id="importFileInput" accept=".json" style="display:none;" />
-    </div>
+  <!-- Bottom Navigation Bar -->
+  <div id="bottomNav" class="bottom-dock active">
     <div class="nav-tabs">
       <button type="button" class="nav-tab active" id="navTabWorkouts">Workouts</button>
       <button type="button" class="nav-tab" id="navTabWeight">Body Comp</button>
@@ -1034,23 +1025,22 @@
     <div class="modal-box">
       <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
         <h3 style="margin:0;">Edit Log Entry</h3>
-        <button type="button" class="sec sm" id="closeEditWeightBtn">✕</button>
+        <button type="button" class="sec sm" id="editLogCancelBtn">✕</button>
       </div>
-      <input type="hidden" id="editEntryId" />
 
       <div style="margin-bottom:10px;">
         <label class="field-label">Date</label>
-        <input type="date" id="editEntryDate" style="width:100%;" />
+        <input type="date" id="editLogDate" style="width:100%;" />
       </div>
 
       <div class="form-grid-2">
         <div>
           <label class="field-label">Weight (LBS)</label>
-          <input type="number" step="0.1" id="editEntryLbs" style="width:100%;" />
+          <input type="number" step="0.1" id="editLogLbs" style="width:100%;" />
         </div>
         <div>
           <label class="field-label">Weight (KG)</label>
-          <input type="number" step="0.1" id="editEntryKg" style="width:100%;" />
+          <input type="number" step="0.1" id="editLogKg" style="width:100%;" />
         </div>
       </div>
 
@@ -1059,35 +1049,34 @@
         <button type="button" class="seg-btn active" id="editSexMaleBtn" data-edit-sex="male">Male</button>
         <button type="button" class="seg-btn" id="editSexFemaleBtn" data-edit-sex="female">Female</button>
       </div>
-      <input type="hidden" id="editEntrySex" value="male" />
+      <input type="hidden" id="editLogSex" value="male" />
 
       <div id="editCircumferenceGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
         <div>
           <label class="field-label">Height (cm)</label>
-          <input type="number" step="0.1" id="editEntryHeight" style="width:100%;" />
+          <input type="number" step="0.1" id="editLogHeight" style="width:100%;" />
         </div>
         <div>
           <label class="field-label">Neck (cm)</label>
-          <input type="number" step="0.1" id="editEntryNeck" style="width:100%;" />
+          <input type="number" step="0.1" id="editLogNeck" style="width:100%;" />
         </div>
         <div>
           <label class="field-label">Waist (cm)</label>
-          <input type="number" step="0.1" id="editEntryWaist" style="width:100%;" />
+          <input type="number" step="0.1" id="editLogWaist" style="width:100%;" />
         </div>
-        <div id="editHipWrap" style="display:none;">
+        <div id="editHipFieldWrap" style="display:none;">
           <label class="field-label">Hip (cm)</label>
-          <input type="number" step="0.1" id="editEntryHip" style="width:100%;" />
+          <input type="number" step="0.1" id="editLogHip" style="width:100%;" />
         </div>
       </div>
 
-      <div class="preview-pill">
-        <span>Est. Body Fat: <strong id="editPreviewBf">-- %</strong></span>
-        <span>Lean Mass: <strong id="editPreviewLbm">-- lbs</strong></span>
+      <div class="preview-pill" style="justify-content:center;">
+        <span id="editLogPreview">Scale-only weigh-in (Est. BF% &amp; Lean Mass)</span>
       </div>
 
       <div class="modal-actions">
-        <button type="button" class="red-solid" id="deleteEntryModalBtn">Delete Entry</button>
-        <button type="button" class="green" id="saveEditEntryBtn">Save Changes</button>
+        <button type="button" class="red-solid" id="editLogDeleteBtn">Delete Entry</button>
+        <button type="button" class="green" id="editLogSaveBtn">Save Changes</button>
       </div>
     </div>
   </div>

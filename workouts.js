@@ -207,7 +207,6 @@ function showScreen(screenId, focusElementId) {
   if (targetScreen) targetScreen.classList.add('active');
 
   var nav = document.getElementById('bottomNav');
-  var backupBar = document.getElementById('backupUtilityBar');
   var isMainTab = (screenId === 'screen-menu' || screenId === 'screen-weight');
 
   if (nav) {
@@ -222,10 +221,6 @@ function showScreen(screenId, focusElementId) {
     }
   }
 
-  if (backupBar) {
-    backupBar.style.display = (screenId === 'screen-menu') ? 'flex' : 'none';
-  }
-
   if (focusElementId) {
     var targetEl = document.getElementById(focusElementId);
     if (targetEl) {
@@ -236,54 +231,8 @@ function showScreen(screenId, focusElementId) {
   window.scrollTo(0, 0);
 }
 
-// ==================== MAIN MENU & QUICK STATS ====================
-function formatCompactDuration(durStr) {
-  if (!durStr) return '--';
-  var parts = String(durStr).split(':');
-  if (parts.length !== 3) return durStr;
-  var h = parseInt(parts[0], 10) || 0;
-  var m = parseInt(parts[1], 10) || 0;
-  var s = parseInt(parts[2], 10) || 0;
-  if (h > 0) return h + 'h ' + m + 'm';
-  if (m > 0) return m + 'm';
-  return s + 's';
-}
-
-function updateMenuQuickStats() {
-  var routinesEl = document.getElementById('statRoutinesCount');
-  var prsEl = document.getElementById('statPRsCount');
-  var lastEl = document.getElementById('statLastSession');
-
-  if (routinesEl) {
-    routinesEl.textContent = workouts.length;
-  }
-
-  if (prsEl) {
-    var prCount = 0;
-    Object.keys(prHistory).forEach(function(k) {
-      var entry = prHistory[k];
-      if (entry && entry.maxWeight > 0) {
-        prCount += Object.keys(entry.repsByWeight || {}).length || 1;
-      }
-    });
-    prsEl.textContent = prCount;
-  }
-
-  if (lastEl) {
-    var latestDuration = null;
-    for (var i = workouts.length - 1; i >= 0; i--) {
-      if (workouts[i].lastDuration) {
-        latestDuration = workouts[i].lastDuration;
-        break;
-      }
-    }
-    lastEl.textContent = latestDuration ? ('Last: ' + formatCompactDuration(latestDuration)) : 'Last: --';
-  }
-}
-
+// ==================== MAIN MENU ====================
 function renderMainMenu() {
-  updateMenuQuickStats();
-
   var container = document.getElementById('workoutListContainer');
   if (!container) return;
 
@@ -320,22 +269,24 @@ function renderMainMenu() {
       }
     }
 
-    var durationBadge = w.lastDuration
-      ? '<span class="last-time-pill">Last: ' + escapeHtml(w.lastDuration) + '</span>'
-      : '<span class="last-time-pill is-new">New</span>';
+    var inlineDurationHtml = w.lastDuration
+      ? '<span class="wc-last-inline">Last: ' + escapeHtml(w.lastDuration) + '</span>'
+      : '<span class="wc-last-inline">New</span>';
 
     return '<div class="workout-card">' +
       '<div class="wc-top" data-action="open-workout" data-id="' + w.id + '">' +
         '<div class="wc-icon-tile">' + DUMBBELL_SVG + '</div>' +
         '<div class="wc-main">' +
-          '<h3>' + escapeHtml(w.name) + '</h3>' +
+          '<div class="wc-title-row">' +
+            '<h3>' + escapeHtml(w.name) + '</h3>' +
+            inlineDurationHtml +
+          '</div>' +
           '<p>' + exCount + ' ' + exPlural + ' &middot; ' + totalSets + ' ' + setPlural + '</p>' +
         '</div>' +
         '<button type="button" class="dots-btn" data-action="toggle-dots" data-id="' + w.id + '" aria-label="Options">&#8942;</button>' +
       '</div>' +
       '<div class="wc-bottom" data-action="open-workout" data-id="' + w.id + '">' +
         '<div class="wc-chips">' + chipsHtml + '</div>' +
-        durationBadge +
       '</div>' +
       '<div id="drop-' + w.id + '" class="dropdown" style="display:none;">' +
         '<div data-action="edit-workout" data-id="' + w.id + '">Edit Routine</div>' +
