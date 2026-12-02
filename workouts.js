@@ -271,8 +271,8 @@ function renderMainMenu() {
           '<p>' + exCount + ' ' + exPlural + ' &middot; ' + totalSets + ' ' + setPlural + '</p>' +
         '</div>' +
         '<div class="wc-actions">' +
-          '<button type="button" class="wc-move-btn" data-action="move-workout-up" data-idx="' + idx + '" aria-label="Move Up"' + upDisabled + '>&#9650;</button>' +
-          '<button type="button" class="wc-move-btn" data-action="move-workout-down" data-idx="' + idx + '" aria-label="Move Down"' + downDisabled + '>&#9660;</button>' +
+          '<button type="button" class="sec sm wc-move-btn" data-action="move-workout-up" data-idx="' + idx + '" aria-label="Move workout up"' + upDisabled + '>&#9650;</button>' +
+          '<button type="button" class="sec sm wc-move-btn" data-action="move-workout-down" data-idx="' + idx + '" aria-label="Move workout down"' + downDisabled + '>&#9660;</button>' +
           '<button type="button" class="dots-btn" data-action="toggle-dots" data-id="' + w.id + '" aria-label="Options">&#8942;</button>' +
         '</div>' +
       '</div>' +
@@ -390,6 +390,16 @@ function openActiveWorkout(workoutId) {
   stopRestTimer();
   renderExercises('active');
   showScreen('screen-active');
+}
+
+function exitActiveWorkout() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerSeconds = 0;
+  timerState = 'stopped';
+  stopRestTimer();
+  renderMainMenu();
+  showScreen('screen-menu');
 }
 
 function computeSet1RM(lbsVal, repsVal) {
@@ -718,6 +728,11 @@ document.getElementById('finishWorkoutBtn').addEventListener('click', function()
   document.getElementById('finishModal').classList.add('active');
 });
 
+var activeBackBtn = document.getElementById('activeBackBtn');
+if (activeBackBtn) {
+  activeBackBtn.addEventListener('click', exitActiveWorkout);
+}
+
 document.getElementById('modalContinueBtn').addEventListener('click', function() {
   document.getElementById('finishModal').classList.remove('active');
 });
@@ -745,7 +760,7 @@ document.addEventListener('click', function(e) {
   var mode = actionEl.getAttribute('data-mode');
 
   if (action === 'open-workout') {
-    if (e.target.closest('.dots-btn') || e.target.closest('.wc-move-btn')) return;
+    if (e.target.closest('.wc-actions')) return;
     openActiveWorkout(id);
   } else if (action === 'move-workout-up') {
     e.stopPropagation();
