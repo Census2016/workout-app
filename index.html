@@ -3,43 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f17" />
-  <title>Workout Tracker</title>
+  <meta name="theme-color" content="#0d1117" />
+  <title>Workout & Body Comp Tracker</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.png" />
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121824;
-      --card: #161d2b;
-      --card-elevated: #1c2436;
-      --border: #252f42;
-      --text: #f3f6fc;
-      --muted: #8e9bb0;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --card: #1c222b;
+      --card-hover: #222934;
+      --border: #30363d;
+      --text: #f0f6fc;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --accent-hover: #388bfd;
+      --accent-soft: rgba(47, 129, 247, 0.14);
+      --green: #2ea043;
+      --green-soft: rgba(46, 160, 67, 0.16);
+      --amber: #d29922;
+      --amber-soft: rgba(210, 153, 34, 0.16);
+      --red: #da3633;
+      --red-soft: rgba(218, 54, 51, 0.16);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
+      line-height: 1.45;
       min-height: 100vh;
       padding-bottom: 118px;
     }
 
     .container {
-      max-width: 600px;
+      max-width: 680px;
       margin: 0 auto;
       padding: 18px 16px;
     }
@@ -47,199 +52,204 @@
     .screen {
       display: none;
     }
-
     .screen.active {
       display: block;
     }
 
     /* Buttons */
     button {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
+      font-family: inherit;
       font-size: 0.92rem;
       font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
       cursor: pointer;
+      background-color: var(--accent);
+      color: #ffffff;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.1s;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease, transform 0.1s ease;
     }
-
     button:active {
       transform: scale(0.98);
     }
-
     button.sec {
-      background: var(--card-elevated);
+      background-color: var(--surface);
+      border-color: var(--border);
       color: var(--text);
-      border: 1px solid var(--border);
     }
-
     button.sec:hover {
-      background: #232d42;
+      background-color: var(--card-hover);
     }
-
     button.green {
-      background: var(--green);
-      color: #fff;
+      background-color: var(--green);
+      color: #ffffff;
     }
-
     button.amber {
-      background: var(--amber);
-      color: #111827;
+      background-color: var(--amber);
+      color: #0d1117;
     }
-
     button.red {
-      background: rgba(239, 68, 68, 0.14);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.32);
+      background-color: var(--red-soft);
+      border-color: rgba(218, 54, 51, 0.35);
+      color: #ff7b72;
     }
-
     button.sm {
       padding: 6px 11px;
       font-size: 0.82rem;
       border-radius: 8px;
     }
+    button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
 
-    /* Main Menu Header & Quick-Stats */
-    .menu-header-row {
+    input, select, textarea {
+      font-family: inherit;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Hide number spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Top Header Row */
+    .page-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 16px;
     }
-
-    .menu-header-row h1 {
+    .page-header h1 {
       font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
+    /* Quick Stats Strip (Workouts) */
     .quick-stats-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 18px;
     }
-
-    .quick-stat-pill {
-      background: var(--card);
+    .qs-pill {
+      background-color: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 11px 10px;
       text-align: center;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       color: var(--muted);
-      font-weight: 500;
     }
-
-    .quick-stat-pill strong {
+    .qs-pill strong {
       color: var(--text);
       font-weight: 700;
     }
 
     /* Workout Cards */
     .workout-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 15px;
-      margin-bottom: 14px;
       position: relative;
-      transition: border-color 0.15s ease, background 0.15s ease;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s, background-color 0.15s;
     }
-
     .workout-card:hover {
-      border-color: #33415c;
+      border-color: #444c56;
     }
-
     .wc-top {
       display: flex;
       align-items: center;
       gap: 13px;
     }
-
     .wc-icon-tile {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 12px;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      color: #60a5fa;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(47, 129, 247, 0.28);
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-
-    .wc-info {
+    .wc-title-area {
       flex: 1;
       min-width: 0;
       cursor: pointer;
     }
-
-    .wc-info h3 {
-      font-size: 1.06rem;
+    .wc-title-area h3 {
+      font-size: 1.08rem;
       font-weight: 700;
       color: var(--text);
-      margin-bottom: 3px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-bottom: 2px;
     }
-
-    .wc-meta {
-      font-size: 0.84rem;
+    .wc-title-area p {
+      font-size: 0.83rem;
       color: var(--muted);
     }
-
     .dots-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 1.35rem;
-      padding: 6px 10px;
+      font-size: 1.3rem;
+      padding: 6px 8px;
       border-radius: 8px;
-      cursor: pointer;
       flex-shrink: 0;
     }
-
     .dots-btn:hover {
-      background: var(--card-elevated);
+      background-color: var(--surface);
       color: var(--text);
     }
-
     .dropdown {
       position: absolute;
-      right: 14px;
       top: 52px;
-      background: var(--card-elevated);
+      right: 14px;
+      background-color: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      z-index: 50;
-      min-width: 125px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      z-index: 30;
+      min-width: 130px;
       overflow: hidden;
     }
-
     .dropdown div {
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      font-weight: 500;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
     }
-
     .dropdown div:hover {
-      background: #263147;
+      background-color: var(--card-hover);
     }
-
     .dropdown div.del {
-      color: var(--red);
+      color: #ff7b72;
       border-top: 1px solid var(--border);
     }
 
@@ -250,41 +260,37 @@
       gap: 8px;
       margin-top: 13px;
       padding-top: 11px;
-      border-top: 1px solid rgba(37, 47, 66, 0.75);
+      border-top: 1px solid rgba(48, 54, 61, 0.7);
     }
-
     .wc-chips {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      min-width: 0;
       flex: 1;
+      min-width: 0;
     }
-
     .ex-chip {
-      background: var(--card-elevated);
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      color: #cbd5e1;
+      color: #c9d1d9;
       font-size: 0.75rem;
-      font-weight: 500;
-      padding: 4px 9px;
+      font-weight: 600;
+      padding: 3px 9px;
       border-radius: 999px;
       white-space: nowrap;
       max-width: 125px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .ex-chip.more {
       color: var(--muted);
     }
-
-    .last-time-badge {
-      background: var(--card-elevated);
+    .last-pill {
+      background-color: var(--surface);
       border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 0.75rem;
+      color: var(--muted);
+      font-size: 0.76rem;
       font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
@@ -296,257 +302,201 @@
     .active-top-bar {
       position: sticky;
       top: 0;
-      z-index: 40;
-      background: rgba(11, 15, 23, 0.92);
+      z-index: 25;
+      background-color: rgba(13, 17, 23, 0.94);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
+    }
+    .active-top-inner {
+      max-width: 680px;
+      margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
-
-    .timer-block {
-      display: flex;
-      flex-direction: column;
-    }
-
-    #activeTimer {
+    .timer-display {
       font-size: 1.55rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
+      letter-spacing: 0.02em;
     }
-
     .live-status-row {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 3px;
       font-weight: 600;
+      color: var(--muted);
     }
-
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
-      background: var(--muted);
+      background-color: var(--muted);
     }
-
     .live-status-row.is-live {
-      color: var(--green);
+      color: #3fb950;
     }
-
     .live-status-row.is-live .live-dot {
-      background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      animation: pulseDot 1.4s infinite;
+      background-color: #3fb950;
+      box-shadow: 0 0 8px #3fb950;
     }
-
-    @keyframes pulseDot {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.35; }
-    }
-
-    .active-actions {
+    .active-bar-btns {
       display: flex;
-      align-items: center;
       gap: 8px;
     }
 
-    /* Exercise Cards (Active & Template) */
+    /* Exercise Cards */
     .exercise-card {
-      background: var(--card);
+      background-color: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 15px;
       margin-bottom: 14px;
     }
-
     .ex-header {
       display: flex;
       align-items: center;
       gap: 11px;
       margin-bottom: 10px;
     }
-
     .ex-icon-badge {
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.25);
-      color: #60a5fa;
+      background-color: var(--accent-soft);
+      color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-
-    .ex-title-wrap {
+    .ex-title-stack {
       flex: 1;
       min-width: 0;
     }
-
     .ex-name-input {
       width: 100%;
       background: transparent;
-      border: none;
-      border-bottom: 1px solid transparent;
-      color: var(--text);
-      font-size: 1.02rem;
+      border: 1px solid transparent;
+      font-size: 1.04rem;
       font-weight: 700;
-      padding: 2px 0;
+      padding: 3px 6px;
+      margin-left: -6px;
+      border-radius: 7px;
     }
-
     .ex-name-input:focus {
-      outline: none;
-      border-bottom-color: var(--accent);
+      background-color: var(--surface);
+      border-color: var(--border);
     }
-
-    .ex-set-count {
+    .ex-sub-count {
       font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 2px;
     }
-
     .ex-remove-btn {
       margin-left: auto;
-      width: 32px;
-      height: 32px;
-      padding: 0;
-      border-radius: 8px;
+      padding: 6px 10px;
       flex-shrink: 0;
     }
-
+    .ex-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
     .rest-select {
-      background: var(--card-elevated);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
+      margin-left: auto;
+      padding: 5px 10px;
       font-size: 0.82rem;
-      font-weight: 500;
+      border-radius: 8px;
     }
 
     /* Sets Table */
-    table {
+    .sets-table {
       width: 100%;
-      border-collapse: separate;
-      border-spacing: 0 6px;
+      border-collapse: collapse;
     }
-
-    th {
+    .sets-table th {
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding-bottom: 4px;
+      letter-spacing: 0.05em;
+      padding-bottom: 8px;
       text-align: center;
     }
-
-    td {
+    .sets-table td {
+      padding: 4px 3px;
       text-align: center;
       vertical-align: middle;
-      padding: 2px 3px;
     }
-
+    .sets-table input[type="number"] {
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      padding: 8px 4px;
+    }
+    .row-done td {
+      opacity: 0.72;
+    }
     .set-cell {
-      width: 44px;
       font-weight: 700;
       font-size: 0.88rem;
       color: var(--muted);
+      width: 44px;
     }
-
-    td input[type="number"] {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 0.95rem;
-      font-weight: 700;
-      -moz-appearance: textfield;
-    }
-
-    td input[type="number"]::-webkit-outer-spin-button,
-    td input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    td input[type="number"]:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    tr.row-done td input[type="number"] {
-      background: rgba(16, 185, 129, 0.08);
-      border-color: rgba(16, 185, 129, 0.35);
-    }
-
-    .orm-pill-btn {
-      width: 100%;
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 7px 6px;
-      border-radius: 8px;
-    }
-
-    .check-box-btn {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      border-radius: 8px;
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 1rem;
-    }
-
-    .check-box-btn.checked {
-      background: var(--green);
-      border-color: var(--green);
-      color: #fff;
-    }
-
-    .check-box-btn.checked.is-pr {
-      background: var(--amber);
-      border-color: var(--amber);
-      color: #111827;
-    }
-
-    .pr-inline-tag {
+    .pr-tag {
       display: inline-block;
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      background-color: var(--amber-soft);
+      color: #e3b341;
+      border: 1px solid rgba(210, 153, 34, 0.4);
       font-size: 0.65rem;
       font-weight: 800;
       padding: 1px 4px;
       border-radius: 4px;
-      margin-left: 4px;
+      margin-right: 3px;
       vertical-align: middle;
     }
-
-    .ex-prev-footer {
+    .orm-pill-btn {
+      width: 100%;
+      padding: 7px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+    }
+    .check-box-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 9px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .check-box-btn.checked {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #ffffff;
+    }
+    .check-box-btn.is-pr-btn {
+      background-color: var(--amber);
+      border-color: var(--amber);
+      color: #0d1117;
+    }
+    .prev-summary-bar {
       font-size: 0.8rem;
       color: var(--muted);
-      margin-top: 8px;
+      margin-top: 10px;
       padding-top: 8px;
-      border-top: 1px solid rgba(37, 47, 66, 0.6);
+      border-top: 1px solid rgba(48, 54, 61, 0.55);
     }
-
     .set-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -555,288 +505,469 @@
     }
 
     /* Floating Rest Timer Banner */
-    #restBanner {
+    .rest-banner {
       display: none;
       position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 66px;
-      width: calc(100% - 24px);
-      max-width: 576px;
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
+      left: 14px;
+      right: 14px;
+      bottom: 68px;
+      max-width: 652px;
+      margin: 0 auto;
+      background-color: var(--card);
+      border: 1px solid var(--accent);
       border-radius: 14px;
       padding: 10px 14px;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      z-index: 60;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 40;
     }
-
-    #restBanner.active {
+    .rest-banner.active {
       display: flex;
     }
-
     .rest-left {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-weight: 700;
-      font-size: 0.95rem;
+    }
+    .rest-ring {
+      width: 32px;
+      height: 32px;
+      transform: rotate(-90deg);
+    }
+    .rest-ring-bg {
+      fill: none;
+      stroke: var(--surface);
+      stroke-width: 3.5;
+    }
+    .rest-ring-prog {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 3.5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.3s linear;
     }
 
-    .rest-ring-wrap {
-      width: 30px;
-      height: 30px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Bottom Utility Bar (Export/Import) & Nav */
-    .bottom-backup-bar {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 58px;
-      background: rgba(11, 15, 23, 0.94);
-      backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border);
-      padding: 8px 16px;
-      display: none;
-      justify-content: center;
-      gap: 10px;
-      z-index: 44;
-    }
-
-    .bottom-backup-bar.active {
-      display: flex;
-    }
-
-    .bottom-backup-bar button {
-      flex: 1;
-      max-width: 180px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-    }
-
-    #bottomNav {
-      display: none;
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 58px;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      z-index: 45;
-    }
-
-    #bottomNav.active {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .nav-tab {
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      color: var(--muted);
-      font-size: 0.88rem;
-      font-weight: 600;
-      position: relative;
-    }
-
-    .nav-tab.active {
-      color: var(--accent);
-    }
-
-    .nav-tab.active::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 25%;
-      right: 25%;
-      height: 3px;
-      background: var(--accent);
-      border-radius: 3px 3px 0 0;
-    }
-
-    /* Modals & Inputs */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal-box {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      width: 100%;
-      max-width: 380px;
-    }
-
-    .field-input {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-    }
-
-    .field-input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    /* Body Comp Screen Styles */
-    .stats-grid-3 {
+    /* ==================== BODY COMP REDESIGN ==================== */
+    .bc-hero-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
-
-    .stat-card {
-      background: var(--card);
+    .bc-stat-card {
+      background-color: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 10px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
     }
-
-    .stat-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      font-weight: 600;
-      text-transform: uppercase;
-      margin-bottom: 4px;
+    .bc-stat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(47, 129, 247, 0.28);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
     }
-
-    .stat-val {
-      font-size: 1.15rem;
+    .bc-stat-val {
+      font-size: 1.25rem;
       font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .bc-delta-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .bc-delta-pill.good {
+      background-color: var(--green-soft);
+      color: #3fb950;
+      border-color: rgba(46, 160, 67, 0.35);
+    }
+    .bc-delta-pill.warn {
+      background-color: var(--amber-soft);
+      color: #e3b341;
+      border-color: rgba(210, 153, 34, 0.35);
+    }
+
+    /* Trend Chart Card */
+    .bc-chart-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .bc-chart-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      width: fit-content;
+      margin: 0 auto 12px auto;
+    }
+    .bc-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+    }
+    .bc-tab-btn.active {
+      background-color: var(--card);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .bc-chart-canvas {
+      width: 100%;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bc-range-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .bc-range-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+    .bc-range-btn.active {
+      background-color: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    /* Check-In Drawer Card */
+    .bc-checkin-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 18px;
+    }
+    .bc-section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .bc-input-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .bc-field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
       margin-bottom: 4px;
     }
-
-    .stat-delta {
-      font-size: 0.74rem;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      display: inline-block;
+    .bc-field input {
+      width: 100%;
     }
-
-    .stat-delta.neutral {
-      background: var(--card-elevated);
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      border-radius: 7px;
+    }
+    .seg-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+    .bc-preview-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 12px 0;
+      font-size: 0.84rem;
+    }
+    .bc-preview-pill strong {
+      color: var(--accent);
+      font-size: 0.95rem;
     }
 
-    .stat-delta.good {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--green);
+    /* Recent History Rows */
+    .bc-history-header {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .bc-history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
+    .bc-hist-date {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 58px;
+    }
+    .bc-hist-main {
+      flex: 1;
+      min-width: 0;
+    }
+    .bc-hist-wt {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .bc-hist-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .bc-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .bc-badge.measured {
+      background-color: var(--green-soft);
+      color: #3fb950;
+      border: 1px solid rgba(46, 160, 67, 0.35);
+    }
+    .bc-badge.estimated {
+      background-color: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .bc-del-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+    .bc-del-btn:hover {
+      color: #ff7b72;
+      border-color: rgba(218, 54, 51, 0.45);
     }
 
-    .stat-delta.warn {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--amber);
+    /* Unified Bottom Utility + Nav Bar */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(13, 17, 23, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      z-index: 35;
+      display: none;
+    }
+    .bottom-dock.active {
+      display: block;
+    }
+    .backup-bar {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 8px 16px 4px 16px;
+    }
+    .backup-bar button {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+    .nav-tabs {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 10px 8px 12px 8px;
+    }
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.72);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.active {
+      display: flex;
+    }
+    .modal-card {
+      background-color: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+    .modal-card h3 {
+      margin-bottom: 8px;
+    }
+    .modal-card p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
   </style>
 </head>
 <body>
 
-  <!-- SCREEN 1: MAIN MENU -->
+  <!-- ==================== SCREEN 1: MY WORKOUTS ==================== -->
   <div id="screen-menu" class="screen active">
     <div class="container">
-      <div class="menu-header-row">
+      <div class="page-header">
         <h1>My Workouts</h1>
         <button type="button" id="addWorkoutBtn">+ Add Workout</button>
       </div>
 
       <div class="quick-stats-row">
-        <div class="quick-stat-pill" id="statRoutinesPill"><strong>0</strong> Routines</div>
-        <div class="quick-stat-pill" id="statPrsPill"><strong>0</strong> PRs</div>
-        <div class="quick-stat-pill" id="statLastPill">Last: <strong>--</strong></div>
+        <div class="qs-pill"><strong id="qsRoutines">0</strong> Routines</div>
+        <div class="qs-pill"><strong id="qsPRs">0</strong> PRs</div>
+        <div class="qs-pill">Last: <strong id="qsLast">--</strong></div>
       </div>
 
       <div id="workoutListContainer"></div>
     </div>
   </div>
 
-  <!-- SCREEN 2: TEMPLATE EDITOR -->
+  <!-- ==================== SCREEN 2: TEMPLATE EDITOR ==================== -->
   <div id="screen-template" class="screen">
     <div class="container">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+      <div class="page-header">
         <button type="button" class="sec sm" id="templateBackBtn">← Back</button>
-        <h2 id="templatePageTitle" style="font-size:1.15rem;">New Workout Template</h2>
+        <h1 id="templatePageTitle" style="font-size:1.25rem;">New Workout</h1>
         <button type="button" class="green sm" id="templateSaveBtn">Save</button>
       </div>
 
-      <div style="margin-bottom:16px;">
-        <input type="text" id="templateWorkoutName" class="field-input" placeholder="Workout Name (e.g., Push Day — Chest & Triceps)" />
+      <div style="margin-bottom: 14px;">
+        <input type="text" id="templateWorkoutName" placeholder="Workout Name (e.g., Push Day)" style="width:100%; font-size:1.05rem; font-weight:700;" />
       </div>
 
       <div id="templateExercisesContainer"></div>
 
-      <button type="button" class="sec" id="templateAddExBtn" style="width:100%; padding:12px;">+ Add Exercise</button>
+      <button type="button" class="sec" id="templateAddExBtn" style="width:100%; margin-top:6px;">+ Add Exercise</button>
     </div>
   </div>
 
-  <!-- SCREEN 3: ACTIVE WORKOUT -->
+  <!-- ==================== SCREEN 3: ACTIVE WORKOUT ==================== -->
   <div id="screen-active" class="screen">
     <div class="active-top-bar">
-      <div class="timer-block">
-        <div id="activeTimer">00:00:00</div>
-        <div id="liveStatusRow" class="live-status-row">
-          <span class="live-dot"></span>
-          <span id="liveStatusText">Ready</span>
+      <div class="active-top-inner">
+        <div>
+          <div id="activeTimer" class="timer-display">00:00:00</div>
+          <div id="liveStatusRow" class="live-status-row">
+            <span class="live-dot"></span>
+            <span id="liveStatusText">Ready</span>
+          </div>
         </div>
-      </div>
-      <div class="active-actions">
-        <button type="button" id="timerControlBtn">Start Workout</button>
-        <button type="button" class="green" id="finishWorkoutBtn">Finish</button>
+        <div class="active-bar-btns">
+          <button type="button" id="timerControlBtn">Start</button>
+          <button type="button" class="green" id="finishWorkoutBtn">Finish</button>
+        </div>
       </div>
     </div>
 
     <div class="container">
       <h2 id="activeWorkoutTitle" style="font-size:1.35rem; font-weight:800; margin-bottom:14px;">Workout</h2>
       <div id="activeExercisesContainer"></div>
-      <button type="button" class="sec" id="activeAddExBtn" style="width:100%; padding:12px;">+ Add Exercise</button>
+      <button type="button" class="sec" id="activeAddExBtn" style="width:100%; margin-top:6px;">+ Add Exercise</button>
     </div>
   </div>
 
-  <!-- SCREEN 4: 1RM CALCULATOR -->
+  <!-- ==================== SCREEN 4: 1RM CALCULATOR ==================== -->
   <div id="screen-calculator" class="screen">
     <div class="container">
-      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
-        <button type="button" class="sec sm" id="calcReturnBtn">← Back to Workout</button>
-        <h2 style="font-size:1.15rem;">1RM Estimator</h2>
-        <div style="width:60px;"></div>
+      <div class="page-header">
+        <button type="button" class="sec sm" id="calcReturnBtn">← Back</button>
+        <h1 style="font-size:1.25rem;">1RM Estimator</h1>
+        <div style="width:58px;"></div>
       </div>
 
       <div class="exercise-card">
         <h3 id="calcHeaderInfo" style="margin-bottom:4px;">Exercise</h3>
         <p id="calcSubInfo" style="color:var(--muted); font-size:0.86rem; margin-bottom:14px;"></p>
-        <table>
+        <table class="sets-table">
           <thead>
             <tr>
               <th>% 1RM</th>
-              <th>Estimated Weight</th>
-              <th>Target Reps</th>
+              <th>Weight</th>
+              <th>Est. Reps</th>
             </tr>
           </thead>
           <tbody id="calcTableBody"></tbody>
@@ -845,138 +976,166 @@
     </div>
   </div>
 
-  <!-- SCREEN 5: BODY COMP & CHECK-IN -->
+  <!-- ==================== SCREEN 5: BODY COMP ==================== -->
   <div id="screen-weight" class="screen">
     <div class="container">
-      <div class="menu-header-row">
+      <div class="page-header">
         <h1>Body Comp</h1>
-        <button type="button" class="sm" id="toggleCheckInBtn">+ Log Today's Measurements</button>
+        <button type="button" id="toggleCheckInBtn">+ Log Check-In</button>
       </div>
 
-      <div class="stats-grid-3">
-        <div class="stat-card">
-          <div class="stat-label">Weight</div>
-          <div class="stat-val" id="statWtVal">-- lbs</div>
-          <div class="stat-delta neutral" id="statWtDelta">Start</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Body Fat</div>
-          <div class="stat-val" id="statBfVal">--%</div>
-          <div class="stat-delta neutral" id="statBfDelta">Start</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Lean Mass</div>
-          <div class="stat-val" id="statLbmVal">-- lbs</div>
-          <div class="stat-delta neutral" id="statLbmDelta">Start</div>
-        </div>
-      </div>
-
-      <div id="checkInDrawer" class="exercise-card" style="display:none;">
-        <h3 style="margin-bottom:12px; font-size:1rem;">Log Measurements</h3>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-          <div>
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Weight (lbs)</label>
-            <input type="number" inputmode="decimal" id="inputWeightLbs" class="field-input" placeholder="185.0" />
+      <!-- Check-In Drawer -->
+      <div id="checkInDrawer" class="bc-checkin-card" style="display:none;">
+        <span class="bc-section-label">1. Today's Scale Weight</span>
+        <div class="bc-input-grid-2">
+          <div class="bc-field">
+            <label>Weight (LBS)</label>
+            <input type="number" inputmode="decimal" id="inputWeightLbs" placeholder="e.g. 184.2" />
           </div>
-          <div>
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Weight (kg)</label>
-            <input type="number" inputmode="decimal" id="inputWeightKg" class="field-input" placeholder="83.9" />
+          <div class="bc-field">
+            <label>Weight (KG)</label>
+            <input type="number" inputmode="decimal" id="inputWeightKg" placeholder="e.g. 83.5" />
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;">
-          <div>
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Sex</label>
-            <select id="navySex" class="field-input">
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-            </select>
+        <span class="bc-section-label">2. U.S. Navy Tape Measurements (Optional)</span>
+        <div class="bc-input-grid-2">
+          <div class="bc-field">
+            <label>Sex</label>
+            <div class="seg-control">
+              <button type="button" class="seg-btn active" data-sex-opt="male">Male</button>
+              <button type="button" class="seg-btn" data-sex-opt="female">Female</button>
+            </div>
+            <input type="hidden" id="navySex" value="male" />
           </div>
-          <div>
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Height (cm)</label>
-            <input type="number" inputmode="decimal" id="navyHeight" class="field-input" placeholder="178" />
-          </div>
-        </div>
-
-        <div id="circumferenceGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">
-          <div>
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Neck (cm)</label>
-            <input type="number" inputmode="decimal" id="navyNeck" class="field-input" placeholder="38" />
-          </div>
-          <div>
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Waist (cm)</label>
-            <input type="number" inputmode="decimal" id="navyWaist" class="field-input" placeholder="84" />
-          </div>
-          <div id="hipFieldWrap" style="display:none;">
-            <label style="font-size:0.78rem; color:var(--muted); display:block; margin-bottom:4px;">Hip (cm)</label>
-            <input type="number" inputmode="decimal" id="navyHip" class="field-input" placeholder="96" />
+          <div class="bc-field">
+            <label>Height (cm)</label>
+            <input type="number" inputmode="decimal" id="navyHeight" placeholder="cm" />
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; background:var(--surface); padding:10px 12px; border-radius:10px; border:1px solid var(--border); margin-bottom:12px; font-size:0.86rem;">
-          <span>Est. Body Fat: <strong id="previewBf">-- %</strong></span>
-          <span>Lean Mass: <strong id="previewLbm">-- lbs</strong></span>
+        <div id="circumferenceGrid" class="bc-input-grid-2">
+          <div class="bc-field">
+            <label>Neck (cm)</label>
+            <input type="number" inputmode="decimal" id="navyNeck" placeholder="cm" />
+          </div>
+          <div class="bc-field">
+            <label>Waist (cm)</label>
+            <input type="number" inputmode="decimal" id="navyWaist" placeholder="cm" />
+          </div>
+          <div class="bc-field" id="hipFieldWrap" style="display:none;">
+            <label>Hip (cm)</label>
+            <input type="number" inputmode="decimal" id="navyHip" placeholder="cm" />
+          </div>
+        </div>
+
+        <div class="bc-preview-pill">
+          <div>Est. Body Fat: <strong id="previewBf">-- %</strong></div>
+          <div>Lean Mass: <strong id="previewLbm">-- lbs</strong></div>
         </div>
 
         <button type="button" class="green" id="saveWeightBtn" style="width:100%;">Save Check-In</button>
       </div>
 
-      <div class="exercise-card">
-        <h3 style="font-size:0.98rem; margin-bottom:10px;">History</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>Weight</th>
-              <th>Body Fat</th>
-              <th>Lean Mass</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="weightTableBody"></tbody>
-        </table>
+      <!-- 3 Hero Stat Cards -->
+      <div class="bc-hero-grid">
+        <div class="bc-stat-card">
+          <div class="bc-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+              <path d="M8 10a4 4 0 0 1 8 0"></path>
+              <line x1="12" y1="10" x2="14" y2="7"></line>
+            </svg>
+          </div>
+          <div id="statWtVal" class="bc-stat-val">-- lbs</div>
+          <div id="statWtDelta" class="bc-delta-pill">Start</div>
+        </div>
+
+        <div class="bc-stat-card">
+          <div class="bc-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 4v16"></path>
+              <path d="M6 8h6l4 4-4 4H6"></path>
+              <circle cx="17" cy="12" r="2"></circle>
+            </svg>
+          </div>
+          <div id="statBfVal" class="bc-stat-val">--%</div>
+          <div id="statBfDelta" class="bc-delta-pill">Start</div>
+        </div>
+
+        <div class="bc-stat-card">
+          <div class="bc-stat-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4.5c1.5 0 2.5 1.2 2.5 2.5 0 1.8-1.5 3-3 3.5 2.5.5 5 2.5 5 5.5 0 2.5-2 4-4.5 4H7c-1.5 0-2.5-1-2.5-2.5V11c0-2.5 2-4.5 4.5-4.5h1"></path>
+            </svg>
+          </div>
+          <div id="statLbmVal" class="bc-stat-val">-- lbs</div>
+          <div id="statLbmDelta" class="bc-delta-pill">Start</div>
+        </div>
       </div>
+
+      <!-- Interactive Trend Chart Card -->
+      <div class="bc-chart-card">
+        <div class="bc-chart-tabs">
+          <button type="button" class="bc-tab-btn active" data-chart-metric="weight">Weight</button>
+          <button type="button" class="bc-tab-btn" data-chart-metric="bf">Body Fat %</button>
+          <button type="button" class="bc-tab-btn" data-chart-metric="lbm">Lean Mass</button>
+        </div>
+
+        <div id="bcChartContainer" class="bc-chart-canvas"></div>
+
+        <div class="bc-range-tabs">
+          <button type="button" class="bc-range-btn" data-chart-range="7">1W</button>
+          <button type="button" class="bc-range-btn" data-chart-range="30">1M</button>
+          <button type="button" class="bc-range-btn" data-chart-range="90">3M</button>
+          <button type="button" class="bc-range-btn active" data-chart-range="all">ALL</button>
+        </div>
+      </div>
+
+      <!-- Recent History List -->
+      <div class="bc-history-header">Recent History</div>
+      <div id="weightHistoryList"></div>
     </div>
   </div>
 
-  <!-- FLOATING REST BANNER -->
-  <div id="restBanner">
+  <!-- Floating Rest Timer Banner -->
+  <div id="restBanner" class="rest-banner">
     <div class="rest-left">
-      <div class="rest-ring-wrap">
-        <svg width="30" height="30" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15" fill="none" stroke="#252f42" stroke-width="3.5"></circle>
-          <circle id="restRingProgress" cx="18" cy="18" r="15" fill="none" stroke="#3b82f6" stroke-width="3.5" stroke-dasharray="94.25" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 18 18)"></circle>
-        </svg>
+      <svg class="rest-ring" viewBox="0 0 36 36">
+        <circle class="rest-ring-bg" cx="18" cy="18" r="14"></circle>
+        <circle id="restRingProg" class="rest-ring-prog" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="0"></circle>
+      </svg>
+      <div>
+        <div style="font-size:0.72rem; color:var(--muted); font-weight:700;">REST TIMER</div>
+        <div id="restCountdownDisplay" style="font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums;">01:00</div>
       </div>
-      <span>Rest: <span id="restCountdownDisplay">01:00</span></span>
     </div>
     <button type="button" class="sec sm" id="skipRestBtn">Skip</button>
   </div>
 
-  <!-- FINISH WORKOUT MODAL -->
-  <div id="finishModal" class="modal-overlay">
-    <div class="modal-box">
-      <h3 style="margin-bottom:8px;">Finish Workout?</h3>
-      <p style="color:var(--muted); font-size:0.9rem; margin-bottom:18px;">Save your sets, personal records, and session duration to your workout history.</p>
-      <div style="display:flex; gap:10px;">
-        <button type="button" class="sec" id="modalContinueBtn" style="flex:1;">Keep Going</button>
-        <button type="button" class="green" id="modalConfirmFinishBtn" style="flex:1;">Finish & Save</button>
+  <!-- Finish Workout Confirmation Modal -->
+  <div id="finishModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3>Finish Workout?</h3>
+      <p>Your completed sets, weights, and any new Personal Records will be saved.</p>
+      <div class="modal-actions">
+        <button type="button" class="sec" id="modalContinueBtn">Keep Going</button>
+        <button type="button" class="green" id="modalConfirmFinishBtn">Finish & Save</button>
       </div>
     </div>
   </div>
 
-  <!-- BOTTOM UTILITY BACKUP BAR -->
-  <div id="bottomBackupBar" class="bottom-backup-bar active">
-    <button type="button" class="sec" id="exportBackupBtn">Export Backup</button>
-    <button type="button" class="sec" id="importBackupBtn">Import Backup</button>
-    <input type="file" id="importFileInput" accept=".json" style="display:none;" />
-  </div>
-
-  <!-- BOTTOM NAVIGATION -->
-  <div id="bottomNav" class="active">
-    <button type="button" class="nav-tab active" id="navTabWorkouts">Workouts</button>
-    <button type="button" class="nav-tab" id="navTabWeight">Body Comp</button>
+  <!-- Unified Bottom Utility & Navigation Dock -->
+  <div id="bottomNav" class="bottom-dock active">
+    <div class="backup-bar">
+      <button type="button" class="sec" id="exportBackupBtn">Export Backup</button>
+      <button type="button" class="sec" id="importBackupBtn">Import Backup</button>
+      <input type="file" id="importFileInput" accept=".json" style="display:none;" />
+    </div>
+    <div class="nav-tabs">
+      <button type="button" class="nav-tab active" id="navTabWorkouts">Workouts</button>
+      <button type="button" class="nav-tab" id="navTabWeight">Body Comp</button>
+    </div>
   </div>
 
   <script src="./workouts.js"></script>
