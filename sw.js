@@ -1,29 +1,36 @@
-const CACHE_NAME = 'workout-tracker-gh-v27';
-const ASSETS = ['./', './index.html', './workouts.js', './bodycomp.js', './manifest.json', './icon.png'];
+const CACHE_NAME = 'workout-tracker-gh-v28';
+const ASSETS = [
+  './',
+  './index.html',
+  './workouts.js',
+  './bodycomp.js',
+  './manifest.json',
+  './icon.png'
+];
 
-self.addEventListener('install', function(e) {
+self.addEventListener('install', (event) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then(function(cache) { return cache.addAll(ASSETS); }));
-});
-
-self.addEventListener('activate', function(e) {
-  e.waitUntil(
-    caches.keys().then(function(keys) {
-      return Promise.all(keys.map(function(k) {
-        if (k !== CACHE_NAME) return caches.delete(k);
-      }));
-    }).then(function() { return self.clients.claim(); })
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => {
+      return cache.addAll(ASSETS);
+    })
   );
 });
 
-self.addEventListener('fetch', function(e) {
-  e.respondWith(
-    fetch(e.request).then(function(res) {
-      var copy = res.clone();
-      caches.open(CACHE_NAME).then(function(cache) { cache.put(e.request, copy); });
-      return res;
-    }).catch(function() {
-      return caches.match(e.request);
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) => {
+      return Promise.all(
+        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+      );
+    }).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(
+    caches.match(event.request).then((cachedResponse) => {
+      return cachedResponse || fetch(event.request);
     })
   );
 });
