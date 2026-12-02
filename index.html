@@ -35,6 +35,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      overscroll-behavior-y: none;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
@@ -70,6 +74,10 @@
     }
 
     button:active { transform: scale(0.98); }
+    button:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
     button.sec {
       background: var(--card-elevated);
       border: 1px solid var(--border);
@@ -120,6 +128,19 @@
       justify-content: space-between;
       gap: 12px;
       margin-bottom: 14px;
+    }
+    .page-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .reload-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 10px;
+      flex-shrink: 0;
     }
     .page-header h1 {
       font-size: 1.65rem;
@@ -175,6 +196,7 @@
       flex: 1;
       min-width: 0;
       cursor: pointer;
+      text-align: left;
     }
     .wc-title-row {
       display: flex;
@@ -189,6 +211,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-align: left;
     }
     .wc-last-inline {
       font-size: 0.78rem;
@@ -201,6 +224,18 @@
     .wc-sub {
       font-size: 0.83rem;
       color: var(--muted);
+      text-align: left;
+    }
+    .wc-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .wc-move-btn {
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      line-height: 1;
     }
     .dots-btn {
       background: transparent;
@@ -230,37 +265,6 @@
     }
     .dropdown div:hover { background: rgba(255,255,255,0.06); }
     .dropdown div.del { color: var(--red); border-top: 1px solid var(--border); }
-
-    .wc-bottom {
-      margin-top: 12px;
-      padding-top: 11px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-    }
-    .wc-chips {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex: 1;
-      min-width: 0;
-    }
-    .ex-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-    .ex-chip.muted {
-      color: var(--muted);
-    }
 
     /* Active Workout Top Sticky Bar */
     .sticky-workout-bar {
@@ -725,7 +729,6 @@
       justify-content: space-between;
       gap: 6px;
     }
-    /* Styling for unmeasured / estimated values */
     .is-estimated {
       font-style: italic;
       font-weight: 500;
@@ -813,7 +816,10 @@
   <div id="screen-menu" class="screen active">
     <div class="container">
       <div class="page-header">
-        <h1>My Workouts</h1>
+        <div class="page-title-group">
+          <button type="button" class="sec reload-btn" id="reloadAppBtn" aria-label="Reload App" title="Reload App">&#8635;</button>
+          <h1>My Workouts</h1>
+        </div>
         <button type="button" id="addWorkoutBtn">+ Add Workout</button>
       </div>
 

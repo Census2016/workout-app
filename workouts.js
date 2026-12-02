@@ -241,7 +241,9 @@ function renderMainMenu() {
     return;
   }
 
-  container.innerHTML = workouts.map(function(w) {
+  var totalWorkouts = workouts.length;
+
+  container.innerHTML = workouts.map(function(w, idx) {
     var exList = w.exercises || [];
     var exCount = exList.length;
     var totalSets = exList.reduce(function(acc, ex) {
@@ -251,27 +253,12 @@ function renderMainMenu() {
     var exPlural = exCount === 1 ? 'Exercise' : 'Exercises';
     var setPlural = totalSets === 1 ? 'Set' : 'Sets';
 
-    var namedExercises = exList
-      .map(function(ex) { return (ex.name || '').trim(); })
-      .filter(function(name) { return name.length > 0; });
-
-    var chipsHtml = '';
-    if (namedExercises.length === 0) {
-      chipsHtml = '<span class="ex-chip muted">No exercises named</span>';
-    } else {
-      var visible = namedExercises.slice(0, 2);
-      var remaining = namedExercises.length - visible.length;
-      chipsHtml = visible.map(function(name) {
-        return '<span class="ex-chip">' + escapeHtml(name) + '</span>';
-      }).join('');
-      if (remaining > 0) {
-        chipsHtml += '<span class="ex-chip more">+' + remaining + ' more</span>';
-      }
-    }
-
     var inlineDurationHtml = w.lastDuration
       ? '<span class="wc-last-inline">Last: ' + escapeHtml(w.lastDuration) + '</span>'
       : '<span class="wc-last-inline">New</span>';
+
+    var upDisabled = idx === 0 ? ' disabled' : '';
+    var downDisabled = idx === totalWorkouts - 1 ? ' disabled' : '';
 
     return '<div class="workout-card">' +
       '<div class="wc-top" data-action="open-workout" data-id="' + w.id + '">' +
@@ -283,10 +270,11 @@ function renderMainMenu() {
           '</div>' +
           '<p>' + exCount + ' ' + exPlural + ' &middot; ' + totalSets + ' ' + setPlural + '</p>' +
         '</div>' +
-        '<button type="button" class="dots-btn" data-action="toggle-dots" data-id="' + w.id + '" aria-label="Options">&#8942;</button>' +
-      '</div>' +
-      '<div class="wc-bottom" data-action="open-workout" data-id="' + w.id + '">' +
-        '<div class="wc-chips">' + chipsHtml + '</div>' +
+        '<div class="wc-actions">' +
+          '<button type="button" class="wc-move-btn" data-action="move-workout-up" data-idx="' + idx + '" aria-label="Move Up"' + upDisabled + '>&#9650;</button>' +
+          '<button type="button" class="wc-move-btn" data-action="move-workout-down" data-idx="' + idx + '" aria-label="Move Down"' + downDisabled + '>&#9660;</button>' +
+          '<button type="button" class="dots-btn" data-action="toggle-dots" data-id="' + w.id + '" aria-label="Options">&#8942;</button>' +
+        '</div>' +
       '</div>' +
       '<div id="drop-' + w.id + '" class="dropdown" style="display:none;">' +
         '<div data-action="edit-workout" data-id="' + w.id + '">Edit Routine</div>' +
@@ -693,6 +681,13 @@ function openCalculator(exIdx, setIdx, fromMode) {
 }
 
 // ==================== WORKOUT EVENT LISTENERS ====================
+var reloadAppBtn = document.getElementById('reloadAppBtn');
+if (reloadAppBtn) {
+  reloadAppBtn.addEventListener('click', function() {
+    window.location.reload();
+  });
+}
+
 document.getElementById('navTabWorkouts').addEventListener('click', function() {
   renderMainMenu();
   showScreen('screen-menu');
@@ -744,13 +739,34 @@ document.addEventListener('click', function(e) {
 
   var action = actionEl.getAttribute('data-action');
   var id = actionEl.getAttribute('data-id');
+  var idx = parseInt(actionEl.getAttribute('data-idx'), 10);
   var exIdx = parseInt(actionEl.getAttribute('data-ex'), 10);
   var setIdx = parseInt(actionEl.getAttribute('data-set'), 10);
   var mode = actionEl.getAttribute('data-mode');
 
   if (action === 'open-workout') {
-    if (e.target.closest('.dots-btn')) return;
+    if (e.target.closest('.dots-btn') || e.target.closest('.wc-move-btn')) return;
     openActiveWorkout(id);
+  } else if (action === 'move-workout-up') {
+    e.stopPropagation();
+    closeAllDropdowns();
+    if (idx > 0) {
+      var tempWUp = workouts[idx - 1];
+      workouts[idx - 1] = workouts[idx];
+      workouts[idx] = tempWUp;
+      saveWorkoutsToStorage();
+      renderMainMenu();
+    }
+  } else if (action === 'move-workout-down') {
+    e.stopPropagation();
+    closeAllDropdowns();
+    if (idx < workouts.length - 1) {
+      var tempWDown = workouts[idx + 1];
+      workouts[idx + 1] = workouts[idx];
+      workouts[idx] = tempWDown;
+      saveWorkoutsToStorage();
+      renderMainMenu();
+    }
   } else if (action === 'toggle-dots') {
     e.stopPropagation();
     var drop = document.getElementById('drop-' + id);
