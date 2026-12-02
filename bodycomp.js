@@ -393,15 +393,6 @@
     var listEl = document.getElementById('weightHistoryList');
     if (!listEl) return;
 
-    var headerRow = document.querySelector('.history-header-row');
-    if (headerRow) {
-      headerRow.innerHTML =
-        '<div>Date</div>' +
-        '<div>Weight</div>' +
-        '<div>Body Fat</div>' +
-        '<div style="text-align:right;">Lean Mass</div>';
-    }
-
     if (weightLogs.length === 0) {
       listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:24px 16px; background:var(--card); border-radius:14px; border:1px dashed var(--border);">No entries logged yet.<br/>Tap <strong>+ Log Check-In</strong> above to record your first weigh-in.</div>';
       return;
@@ -417,21 +408,22 @@
       var lbmLbsText = item.displayLbmLbs !== null ? (item.displayLbmLbs.toFixed(1) + ' lbs') : '--';
       var lbmKgText = item.displayLbmLbs !== null ? ((item.displayLbmLbs / 2.20462).toFixed(1) + ' kg') : '';
 
-      return '<div class="history-row-card" data-bc-action="edit-weight" data-id="' + escapeHtml(entry.id) + '" data-idx="' + item.idx + '" role="button" tabindex="0" title="Tap to edit entry" style="cursor:pointer;">' +
-        '<div class="hr-date">' + escapeHtml(entry.date) + '</div>' +
-        '<div class="hr-weight">' +
-          '<div>' + lbsNum.toFixed(1) + ' lbs</div>' +
-          '<span>' + kgNum.toFixed(1) + ' kg</span>' +
+      // Apply italic + lighter grey when BF% & LBM are estimated rather than measured
+      var estClass = (!item.isMeasured && item.displayBf !== null) ? ' is-estimated' : '';
+
+      return '<div class="history-row-card" data-bc-action="edit-weight" data-id="' + escapeHtml(entry.id) + '" data-idx="' + item.idx + '" role="button" tabindex="0" title="Tap to edit entry">' +
+        '<div class="hist-col-date">' + escapeHtml(entry.date) + '</div>' +
+        '<div>' +
+          '<div class="hist-wt-main">' + lbsNum.toFixed(1) + ' lbs</div>' +
+          '<div class="hist-wt-sub">' + kgNum.toFixed(1) + ' kg</div>' +
         '</div>' +
-        '<div class="hr-comp">' +
-          '<div><strong>' + bfText + '</strong></div>' +
-        '</div>' +
-        '<div class="hr-lbm" style="display:flex; align-items:center; justify-content:flex-end; gap:8px; text-align:right;">' +
+        '<div class="hist-col-bf' + estClass + '">' + bfText + '</div>' +
+        '<div class="hist-col-lbm">' +
           '<div>' +
-            '<div style="font-size:0.86rem; font-weight:700;">' + lbmLbsText + '</div>' +
-            (lbmKgText ? '<div style="font-size:0.74rem; color:var(--muted);">' + lbmKgText + '</div>' : '') +
+            '<div class="hist-wt-main' + estClass + '">' + lbmLbsText + '</div>' +
+            (lbmKgText ? '<div class="hist-wt-sub' + estClass + '">' + lbmKgText + '</div>' : '') +
           '</div>' +
-          '<span style="color:var(--muted); font-size:0.85rem;">&#9998;</span>' +
+          '<span class="hist-edit-icon">&#9998;</span>' +
         '</div>' +
       '</div>';
     }).join('');
