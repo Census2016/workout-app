@@ -123,7 +123,7 @@
   }
 
   function syncSexSegmentButtons(sexVal) {
-    var buttons = document.querySelectorAll('#sexSegment .seg-btn');
+    var buttons = document.querySelectorAll('#sexSegment .seg-btn, [data-sex]');
     buttons.forEach(function(btn) {
       btn.classList.toggle('active', btn.getAttribute('data-sex') === sexVal);
     });
@@ -251,8 +251,8 @@
   }
 
   function filterLogsByRange(logs) {
-    if (activeRange === 'ALL' || logs.length === 0) return logs.slice();
-    var days = activeRange === '1W' ? 7 : (activeRange === '1M' ? 30 : 90);
+    if (activeRange === 'ALL' || activeRange === 'all' || logs.length === 0) return logs.slice();
+    var days = (activeRange === '1W' || activeRange === '7') ? 7 : ((activeRange === '1M' || activeRange === '30') ? 30 : 90);
     var cutoff = new Date();
     cutoff.setDate(cutoff.getDate() - days);
     var cutoffIso = cutoff.getFullYear() + '-' + String(cutoff.getMonth() + 1).padStart(2, '0') + '-' + String(cutoff.getDate()).padStart(2, '0');
@@ -371,24 +371,24 @@
 
     listEl.innerHTML = enriched.map(function(item) {
       var entry = item.entry;
-      var badgeHtml = item.isMeasured
-        ? '<span class="hist-badge measured">Measured</span>'
-        : '<span class="hist-badge est">Est.</span>';
-
       var bfText = item.displayBf !== null ? (item.displayBf.toFixed(1) + '%') : '--';
-      var lbmText = item.displayLbmLbs !== null ? (item.displayLbmLbs.toFixed(1) + ' lbs') : '--';
+      var lbmLbsText = item.displayLbmLbs !== null ? (item.displayLbmLbs.toFixed(1) + ' lbs') : '--';
+      var lbmKgText = item.displayLbmLbs !== null ? ((item.displayLbmLbs / 2.20462).toFixed(1) + ' kg') : '';
 
-      return '<div class="history-row-card" data-bc-action="edit-weight" data-id="' + escapeHtml(entry.id) + '" role="button" tabindex="0">' +
-        '<div class="hist-col-date">' + escapeHtml(entry.date) + '</div>' +
-        '<div class="hist-col-wt">' +
-          '<div class="hist-wt-main">' + entry.lbs.toFixed(1) + ' lbs</div>' +
-          '<div class="hist-wt-sub">' + entry.kg.toFixed(1) + ' kg</div>' +
+      return '<div class="history-row-card" data-bc-action="edit-weight" data-id="' + escapeHtml(entry.id) + '" role="button" tabindex="0" title="Tap to edit entry">' +
+        '<div class="hr-date">' + escapeHtml(entry.date) + '</div>' +
+        '<div class="hr-weight">' +
+          entry.lbs.toFixed(1) + ' lbs' +
+          '<span>' + entry.kg.toFixed(1) + ' kg</span>' +
         '</div>' +
-        '<div class="hist-col-comp">' +
-          '<div class="hist-bf">BF: <strong>' + bfText + '</strong></div>' +
-          '<div class="hist-lbm">Lean: ' + lbmText + '</div>' +
+        '<div class="hr-bf">' + bfText + '</div>' +
+        '<div class="hr-lbm">' +
+          '<div>' +
+            lbmLbsText +
+            (lbmKgText ? '<span>' + lbmKgText + '</span>' : '') +
+          '</div>' +
+          '<span class="edit-row-icon" aria-hidden="true">&#9998;</span>' +
         '</div>' +
-        '<div class="hist-col-status">' + badgeHtml + '</div>' +
       '</div>';
     }).join('');
   }
@@ -469,14 +469,23 @@
   }
 
   // ==================== EDIT LOG MODAL ====================
+  function syncEditSexButtons(sexVal) {
+    document.querySelectorAll('#editSexSegment .seg-btn, [data-edit-sex]').forEach(function(btn) {
+      var val = btn.getAttribute('data-edit-sex') || btn.getAttribute('data-sex');
+      btn.classList.toggle('active', val === sexVal);
+    });
+  }
+
   function toggleEditHipVisibility() {
     var sexEl = document.getElementById('editLogSex');
     var hipWrap = document.getElementById('editHipFieldWrap');
     var grid = document.getElementById('editCircumferenceGrid');
-    if (!sexEl || !hipWrap || !grid) return;
+    if (!sexEl || !hipWrap) return;
     var isFemale = sexEl.value === 'female';
     hipWrap.style.display = isFemale ? 'block' : 'none';
-    grid.style.gridTemplateColumns = isFemale ? '1fr 1fr 1fr' : '1fr 1fr';
+    if (grid) {
+      grid.style.gridTemplateColumns = isFemale ? '1fr 1fr 1fr' : '1fr 1fr';
+    }
   }
 
   function updateEditLivePreview() {
@@ -516,17 +525,24 @@
     document.getElementById('editLogWaist').value = m.waist || '';
     document.getElementById('editLogHip').value = m.hip || '';
 
+    syncEditSexButtons(sex);
     toggleEditHipVisibility();
     updateEditLivePreview();
 
     var modal = document.getElementById('editWeightModal');
-    if (modal) modal.classList.add('active');
+    if (modal) {
+      modal.classList.add('active');
+      modal.style.display = 'flex';
+    }
   }
 
   function closeEditLogModal() {
     editingLogId = null;
     var modal = document.getElementById('editWeightModal');
-    if (modal) modal.classList.remove('active');
+    if (modal) {
+      modal.classList.remove('active');
+      modal.style.display = 'none';
+    }
   }
 
   function saveEditedLogEntry() {
@@ -647,6 +663,8 @@
 
     var nav = document.getElementById('bottomNav');
     if (nav) nav.classList.add('active');
+    var backupBar = document.getElementById('backupUtilityBar');
+    if (backupBar) backupBar.style.display = 'none';
     var tabWorkouts = document.getElementById('navTabWorkouts');
     var tabWeight = document.getElementById('navTabWeight');
     if (tabWorkouts) tabWorkouts.classList.remove('active');
@@ -707,7 +725,6 @@
       });
     }
 
-    // Edit modal listeners
     var editLbsEl = document.getElementById('editLogLbs');
     var editKgEl = document.getElementById('editLogKg');
     if (editLbsEl) {
@@ -728,6 +745,20 @@
     var editSexEl = document.getElementById('editLogSex');
     if (editSexEl) {
       editSexEl.addEventListener('change', function() {
+        syncEditSexButtons(editSexEl.value);
+        toggleEditHipVisibility();
+        updateEditLivePreview();
+      });
+    }
+
+    var editSegContainer = document.getElementById('editSexSegment');
+    if (editSegContainer) {
+      editSegContainer.addEventListener('click', function(e) {
+        var btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        var val = btn.getAttribute('data-edit-sex') || btn.getAttribute('data-sex');
+        if (editSexEl) editSexEl.value = val;
+        syncEditSexButtons(val);
         toggleEditHipVisibility();
         updateEditLivePreview();
       });
@@ -754,31 +785,51 @@
       });
     }
 
-    var metricTabs = document.getElementById('chartMetricTabs');
-    if (metricTabs) {
-      metricTabs.addEventListener('click', function(e) {
-        var tab = e.target.closest('[data-metric]');
-        if (!tab) return;
-        activeMetric = tab.getAttribute('data-metric');
-        metricTabs.querySelectorAll('.chart-tab').forEach(function(t) {
-          t.classList.toggle('active', t === tab);
-        });
-        renderTrendChart();
-      });
-    }
+    document.addEventListener('click', function(e) {
+      var metricTab = e.target.closest('[data-metric], [data-chart-metric], .chart-tab');
+      if (metricTab) {
+        var metric = metricTab.getAttribute('data-metric') || metricTab.getAttribute('data-chart-metric');
+        if (!metric) {
+          var txt = metricTab.textContent.trim().toLowerCase();
+          if (txt.indexOf('weight') !== -1) metric = 'weight';
+          else if (txt.indexOf('fat') !== -1 || txt.indexOf('bf') !== -1) metric = 'bf';
+          else if (txt.indexOf('lean') !== -1) metric = 'lbm';
+        }
+        if (metric) {
+          activeMetric = metric;
+          var parent = metricTab.parentElement;
+          if (parent) {
+            parent.querySelectorAll('[data-metric], [data-chart-metric], .chart-tab').forEach(function(t) {
+              t.classList.toggle('active', t === metricTab);
+            });
+          }
+          renderTrendChart();
+        }
+        return;
+      }
 
-    var rangeTabs = document.getElementById('chartRangeTabs');
-    if (rangeTabs) {
-      rangeTabs.addEventListener('click', function(e) {
-        var tab = e.target.closest('[data-range]');
-        if (!tab) return;
-        activeRange = tab.getAttribute('data-range');
-        rangeTabs.querySelectorAll('.range-tab').forEach(function(t) {
-          t.classList.toggle('active', t === tab);
-        });
-        renderTrendChart();
-      });
-    }
+      var rangeTab = e.target.closest('[data-range], [data-chart-range], .range-tab');
+      if (rangeTab) {
+        var range = rangeTab.getAttribute('data-range') || rangeTab.getAttribute('data-chart-range');
+        if (range) {
+          activeRange = range;
+          var rParent = rangeTab.parentElement;
+          if (rParent) {
+            rParent.querySelectorAll('[data-range], [data-chart-range], .range-tab').forEach(function(t) {
+              t.classList.toggle('active', t === rangeTab);
+            });
+          }
+          renderTrendChart();
+        }
+        return;
+      }
+
+      var row = e.target.closest('[data-bc-action="edit-weight"]');
+      if (row) {
+        var id = row.getAttribute('data-id');
+        openEditLogModal(id);
+      }
+    });
 
     var saveBtn = document.getElementById('saveWeightBtn');
     if (saveBtn) saveBtn.addEventListener('click', saveTodayWeight);
@@ -792,13 +843,6 @@
       importBtn.addEventListener('click', function() { importInput.click(); });
       importInput.addEventListener('change', handleImportFile);
     }
-
-    document.addEventListener('click', function(e) {
-      var row = e.target.closest('[data-bc-action="edit-weight"]');
-      if (!row) return;
-      var id = row.getAttribute('data-id');
-      openEditLogModal(id);
-    });
 
     loadNavyProfileInputs();
     renderWeightScreen();
