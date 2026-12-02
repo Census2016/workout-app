@@ -1,4 +1,4 @@
-const CACHE_NAME = 'workout-tracker-gh-v21';
+const CACHE_NAME = 'workout-tracker-gh-v22';
 const ASSETS = ['./', './index.html', './workouts.js', './bodycomp.js', './manifest.json', './icon.png'];
 
 self.addEventListener('install', function(e) {
