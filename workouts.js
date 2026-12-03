@@ -579,7 +579,9 @@ function renderExercises(mode) {
       var est1RM = computeSet1RM(s.lbs, s.reps);
       var oneRmText = est1RM !== null ? String(est1RM) : '&mdash;';
 
-      var prTagHtml = isPR ? '<span class="pr-inline-tag">PR</span>' : '';
+      var setCellContent = isPR
+        ? '<span class="pr-inline-tag">PR</span>'
+        : (setIdx + 1);
 
       var doneCell = '';
       if (mode === 'active') {
@@ -591,8 +593,8 @@ function renderExercises(mode) {
       }
 
       return '<tr' + rowClass + ' id="setrow-' + exIdx + '-' + setIdx + '">' +
-        '<td class="set-cell">' + (setIdx + 1) + '</td>' +
-        '<td><div class="wt-input-wrap"><input type="number" inputmode="decimal" placeholder="0" value="' + escapeHtml(s.lbs) + '" data-field="lbs" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" />' + prTagHtml + '</div></td>' +
+        '<td class="set-cell">' + setCellContent + '</td>' +
+        '<td><div class="wt-input-wrap"><input type="number" inputmode="decimal" placeholder="0" value="' + escapeHtml(s.lbs) + '" data-field="lbs" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" /></div></td>' +
         '<td><input type="number" inputmode="numeric" placeholder="0" value="' + escapeHtml(s.reps) + '" data-field="reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" /></td>' +
         '<td><button type="button" class="orm-pill-btn" id="orm-' + exIdx + '-' + setIdx + '" data-action="calc" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" title="View 1RM Percentages">' + oneRmText + '</button></td>' +
         doneCell +
