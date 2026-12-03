@@ -52,14 +52,13 @@
     #splashScreen {
       position: fixed;
       inset: 0;
-      background: #0d1117;
       z-index: 9999;
+      background: #0a0f18;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      text-align: center;
+      padding: 28px;
+      opacity: 1;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #splashScreen.hide {
@@ -67,22 +66,26 @@
       visibility: hidden;
       pointer-events: none;
     }
-    .splash-title {
-      font-size: clamp(2.8rem, 11vw, 4.2rem);
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 0 28px rgba(59, 130, 246, 0.45);
-      line-height: 1.05;
+    .splash-graphic-wrap {
+      width: 100%;
+      max-width: 440px;
+      animation: splashPulseIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .splash-subtitle {
-      margin-top: 10px;
-      font-size: clamp(0.82rem, 3vw, 1.05rem);
-      font-weight: 700;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-      color: #8b98ae;
+    .splash-graphic-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    @keyframes splashPulseIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .container {
@@ -387,16 +390,16 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .ex-icon-tile.is-clickable {
+    .ex-icon-btn {
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
-    .ex-icon-tile.is-clickable:hover {
+    .ex-icon-btn:hover {
       background: rgba(59, 130, 246, 0.24);
       border-color: var(--accent);
     }
-    .ex-icon-tile.is-clickable:active {
-      transform: scale(0.95);
+    .ex-icon-btn:active {
+      transform: scale(0.94);
     }
     .ex-title-block {
       flex: 1;
@@ -586,89 +589,6 @@
       font-size: 0.9rem;
     }
 
-    /* ================= EXERCISE HISTORY MODAL ================= */
-    .ex-hist-stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .ex-hist-stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 8px;
-      text-align: center;
-    }
-    .ex-hist-stat-lbl {
-      font-size: 0.7rem;
-      color: var(--muted);
-      font-weight: 600;
-      margin-bottom: 3px;
-    }
-    .ex-hist-stat-val {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--text);
-    }
-    .ex-hist-chart-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .ex-hist-session-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .ex-hist-date-badge {
-      min-width: 44px;
-      text-align: center;
-      background: var(--card-elevated);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 6px 4px;
-      flex-shrink: 0;
-    }
-    .ex-hist-date-mon {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      line-height: 1.1;
-    }
-    .ex-hist-date-day {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.2;
-    }
-    .ex-hist-sets-col {
-      flex: 1;
-      min-width: 0;
-    }
-    .ex-hist-set-line {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      line-height: 1.35;
-    }
-    .ex-hist-set-line.sub {
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--muted);
-    }
-
     /* ================= BODY COMP SCREEN ================= */
     .bc-hero-grid {
       display: grid;
@@ -747,7 +667,8 @@
       border-color: var(--border);
       color: var(--text);
     }
-    #weightChartContainer {
+    #weightChartContainer,
+    #exHistChartContainer {
       width: 100%;
       min-height: 140px;
       display: flex;
@@ -894,6 +815,7 @@
       justify-content: space-between;
       gap: 6px;
     }
+    /* Styling for unmeasured / estimated values */
     .is-estimated {
       font-style: italic;
       font-weight: 500;
@@ -973,14 +895,194 @@
       margin-top: 16px;
     }
     .modal-actions button { flex: 1; }
+
+    /* ================= EXERCISE HISTORY MODAL ================= */
+    .ex-hist-modal-box {
+      max-width: 460px;
+      padding: 18px;
+    }
+    .ex-hist-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ex-hist-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .ex-hist-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ex-hist-stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .ex-hist-stat-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .ex-hist-stat-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ex-hist-chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .ex-hist-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ex-hist-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+    }
+    .ex-hist-tab.active {
+      background: rgba(59, 130, 246, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .ex-hist-sessions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .ex-hist-session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ex-hist-date-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1.1;
+    }
+    .ex-hist-date-month {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .ex-hist-date-day {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ex-hist-sets-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ex-hist-set-line {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ex-hist-set-line.is-secondary {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
 
   <!-- ================= STARTUP SPLASH SCREEN ================= -->
   <div id="splashScreen" aria-hidden="true">
-    <div class="splash-title">ELEVATE</div>
-    <div class="splash-subtitle">THOSE AROUND YOU</div>
+    <div class="splash-graphic-wrap">
+      <svg viewBox="0 0 640 165" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ELEVATE — THOSE AROUND YOU">
+        <defs>
+          <filter id="elevateBlueGlow" x="-12%" y="-18%" width="124%" height="140%">
+            <feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#3b82f6" flood-opacity="0.7" />
+            <feDropShadow dx="-2" dy="2" stdDeviation="1.5" flood-color="#2563eb" flood-opacity="0.85" />
+          </filter>
+          <linearGradient id="letterEdgeBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#60a5fa" />
+            <stop offset="100%" stop-color="#2563eb" />
+          </linearGradient>
+        </defs>
+
+        <!-- Blue Extruded Backplate for ELEVATE -->
+        <g fill="url(#letterEdgeBlue)" opacity="0.9" transform="translate(-2.5, 2)">
+          <!-- E -->
+          <path d="M 32 22 H 104 V 40 H 54 V 59 H 96 V 77 H 54 V 97 H 105 V 115 H 32 Z" />
+          <!-- L -->
+          <path d="M 122 22 H 144 V 97 H 192 V 115 H 122 Z" />
+          <!-- E -->
+          <path d="M 208 22 H 280 V 40 H 230 V 59 H 272 V 77 H 230 V 97 H 281 V 115 H 208 Z" />
+          <!-- V (Extended Sweeping Upward Right Arm) -->
+          <path d="M 294 22 H 318 L 344 89 L 370 14 Q 373 8 381 8 H 396 L 355 115 H 332 Z" />
+          <!-- A -->
+          <path d="M 426 22 H 449 L 486 115 H 462 L 454 94 H 416 L 408 115 H 385 Z M 422 76 H 448 L 435 42 Z" />
+          <!-- T -->
+          <path d="M 488 22 H 566 V 40 H 538 V 115 H 516 V 40 H 488 Z" />
+          <!-- E -->
+          <path d="M 580 22 H 636 V 40 H 602 V 59 H 632 V 77 H 602 V 97 H 637 V 115 H 580 Z" />
+        </g>
+
+        <!-- Crisp White Foreground ELEVATE -->
+        <g fill="#f8fafc" filter="url(#elevateBlueGlow)">
+          <!-- E -->
+          <path d="M 32 22 H 104 V 40 H 54 V 59 H 96 V 77 H 54 V 97 H 105 V 115 H 32 Z" />
+          <!-- L -->
+          <path d="M 122 22 H 144 V 97 H 192 V 115 H 122 Z" />
+          <!-- E -->
+          <path d="M 208 22 H 280 V 40 H 230 V 59 H 272 V 77 H 230 V 97 H 281 V 115 H 208 Z" />
+          <!-- V (Extended Sweeping Upward Right Arm) -->
+          <path d="M 294 22 H 318 L 344 89 L 370 14 Q 373 8 381 8 H 396 L 355 115 H 332 Z" />
+          <!-- A -->
+          <path d="M 426 22 H 449 L 486 115 H 462 L 454 94 H 416 L 408 115 H 385 Z M 422 76 H 448 L 435 42 Z" />
+          <!-- T -->
+          <path d="M 488 22 H 566 V 40 H 538 V 115 H 516 V 40 H 488 Z" />
+          <!-- E -->
+          <path d="M 580 22 H 636 V 40 H 602 V 59 H 632 V 77 H 602 V 97 H 637 V 115 H 580 Z" />
+        </g>
+
+        <!-- Subtitle: THOSE AROUND YOU -->
+        <text x="334" y="150" text-anchor="middle" fill="#8b98ae" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif" font-size="21" font-weight="700" letter-spacing="10.5">THOSE AROUND YOU</text>
+      </svg>
+    </div>
   </div>
 
   <!-- ================= SCREEN 1: MY WORKOUTS ================= -->
@@ -1205,41 +1307,38 @@
 
   <!-- Exercise History Modal -->
   <div id="exerciseHistoryModal" class="modal-overlay">
-    <div class="modal-box">
-      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px;">
-        <div>
-          <div style="font-size:0.78rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Exercise History</div>
-          <h3 id="exHistTitle" style="margin:2px 0 0; font-size:1.25rem;">Exercise</h3>
-        </div>
-        <button type="button" class="sec sm" id="closeExHistBtn">&#10005;</button>
+    <div class="modal-box ex-hist-modal-box">
+      <div class="ex-hist-header">
+        <h3 class="ex-hist-title" id="exHistModalTitle">Exercise History</h3>
+        <button type="button" class="sec sm" id="closeExHistBtn" aria-label="Close">&#10005;</button>
       </div>
 
       <div class="ex-hist-stats-grid">
-        <div class="ex-hist-stat-box">
-          <div class="ex-hist-stat-lbl">All-Time Best</div>
-          <div class="ex-hist-stat-val" id="exHistBestWt">-- lbs</div>
+        <div class="ex-hist-stat-card">
+          <div class="ex-hist-stat-label">All-Time Best</div>
+          <div class="ex-hist-stat-val" id="exHistAllTimeBest">-- lbs</div>
         </div>
-        <div class="ex-hist-stat-box">
-          <div class="ex-hist-stat-lbl">Best Est. 1RM</div>
+        <div class="ex-hist-stat-card">
+          <div class="ex-hist-stat-label">Best Est. 1RM</div>
           <div class="ex-hist-stat-val" id="exHistBest1RM">-- lbs</div>
         </div>
-        <div class="ex-hist-stat-box">
-          <div class="ex-hist-stat-lbl">Total Sessions</div>
-          <div class="ex-hist-stat-val" id="exHistSessions">0</div>
+        <div class="ex-hist-stat-card">
+          <div class="ex-hist-stat-label">Total Sessions</div>
+          <div class="ex-hist-stat-val" id="exHistTotalSessions">0</div>
         </div>
       </div>
 
       <div class="ex-hist-chart-card">
-        <div class="chart-tabs" id="exHistMetricTabs" style="margin-bottom:8px;">
-          <button type="button" class="chart-tab active" data-exhist-metric="orm">Est. 1RM</button>
-          <button type="button" class="chart-tab" data-exhist-metric="maxWt">Max Weight</button>
-          <button type="button" class="chart-tab" data-exhist-metric="volume">Volume</button>
+        <div class="ex-hist-tabs" id="exHistMetricTabs">
+          <button type="button" class="ex-hist-tab active" data-ex-metric="1rm">Est. 1RM</button>
+          <button type="button" class="ex-hist-tab" data-ex-metric="maxWeight">Max Weight</button>
+          <button type="button" class="ex-hist-tab" data-ex-metric="volume">Volume</button>
         </div>
-        <div id="exHistChartContainer" style="width:100%; min-height:135px; display:flex; align-items:center; justify-content:center;"></div>
+        <div id="exHistChartContainer"></div>
       </div>
 
-      <div class="history-section-title" style="font-size:0.95rem; margin-bottom:8px;">Recent Sessions</div>
-      <div id="exHistSessionsList"></div>
+      <div class="history-section-title" style="font-size:0.98rem;">Recent Sessions</div>
+      <div id="exHistSessionsList" class="ex-hist-sessions-list"></div>
     </div>
   </div>
 
@@ -1307,14 +1406,13 @@
   <script>
     (function() {
       var splash = document.getElementById('splashScreen');
-      if (splash) {
+      if (!splash) return;
+      setTimeout(function() {
+        splash.classList.add('hide');
         setTimeout(function() {
-          splash.classList.add('hide');
-          setTimeout(function() {
-            if (splash.parentNode) splash.parentNode.removeChild(splash);
-          }, 500);
-        }, 1250);
-      }
+          if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+        }, 500);
+      }, 1500);
     })();
   </script>
   <script src="./workouts.js"></script>
