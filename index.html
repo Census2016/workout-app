@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0d1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Workout Tracker</title>
+  <title>ELEVATE — Those Around You</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
@@ -45,6 +45,43 @@
       min-height: 100vh;
       padding-bottom: 100px;
       line-height: 1.4;
+    }
+
+    /* Startup Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #0b111c;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-title {
+      font-size: clamp(2.8rem, 11vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      text-transform: uppercase;
+      line-height: 1.05;
+      text-shadow: 0 0 28px rgba(59, 130, 246, 0.45);
+    }
+    .splash-subtitle {
+      margin-top: 12px;
+      font-size: clamp(0.88rem, 3.2vw, 1.15rem);
+      font-weight: 600;
+      letter-spacing: 0.34em;
+      color: #93a4be;
+      text-transform: uppercase;
     }
 
     .container {
@@ -342,7 +379,7 @@
       height: 36px;
       border-radius: 10px;
       background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.25);
+      border: 1px solid transparent;
       color: var(--accent);
       display: flex;
       align-items: center;
@@ -350,8 +387,9 @@
       flex-shrink: 0;
     }
     .ex-icon-btn {
-      padding: 0;
       cursor: pointer;
+      border-color: rgba(59, 130, 246, 0.32);
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
     .ex-icon-btn:hover {
       background: rgba(59, 130, 246, 0.24);
@@ -546,43 +584,27 @@
     }
 
     /* ================= EXERCISE HISTORY MODAL ================= */
-    .ex-hist-modal-box {
-      max-width: 440px;
-    }
-    .ex-hist-header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .ex-hist-header h3 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      line-height: 1.25;
-      margin: 0;
-    }
     .ex-hist-stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .ex-hist-stat-card {
+    .ex-hist-stat-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 8px;
       text-align: center;
     }
-    .ex-hist-stat-label {
+    .ex-hist-stat-lbl {
       font-size: 0.7rem;
       color: var(--muted);
       font-weight: 600;
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .ex-hist-stat-val {
-      font-size: 1.02rem;
+      font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -590,7 +612,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px;
+      padding: 12px 10px 8px;
       margin-bottom: 14px;
     }
     .ex-hist-tabs {
@@ -603,32 +625,28 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--muted);
-      padding: 5px 12px;
-      font-size: 0.8rem;
+      padding: 5px 11px;
+      font-size: 0.78rem;
       border-radius: 999px;
     }
     .ex-hist-tab.active {
-      background: var(--card-elevated);
+      background: rgba(59, 130, 246, 0.16);
       border-color: var(--accent);
       color: var(--text);
     }
-    .ex-hist-sessions-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .ex-hist-session-list {
+    #exHistoryChartContainer {
+      width: 100%;
+      min-height: 135px;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 230px;
-      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
     }
     .ex-hist-session-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 12px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -641,16 +659,16 @@
       flex-shrink: 0;
     }
     .ex-hist-date-mon {
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--muted);
-      line-height: 1.1;
+      text-transform: uppercase;
     }
     .ex-hist-date-day {
       font-size: 0.98rem;
       font-weight: 800;
       color: var(--text);
-      line-height: 1.25;
+      line-height: 1.2;
     }
     .ex-hist-sets-col {
       flex: 1;
@@ -660,15 +678,16 @@
       gap: 3px;
     }
     .ex-hist-set-line {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
       display: flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.84rem;
-      color: var(--muted);
     }
-    .ex-hist-set-line.is-top {
-      color: var(--text);
-      font-weight: 600;
+    .ex-hist-set-line.is-secondary {
+      color: var(--muted);
+      font-weight: 500;
     }
 
     /* ================= BODY COMP SCREEN ================= */
@@ -980,6 +999,12 @@
 </head>
 <body>
 
+  <!-- ================= STARTUP SPLASH SCREEN ================= -->
+  <div id="splashScreen" aria-label="ELEVATE — Those Around You">
+    <div class="splash-title">ELEVATE</div>
+    <div class="splash-subtitle">THOSE AROUND YOU</div>
+  </div>
+
   <!-- ================= SCREEN 1: MY WORKOUTS ================= -->
   <div id="screen-menu" class="screen active">
     <div class="container">
@@ -1188,43 +1213,6 @@
     </div>
   </div>
 
-  <!-- Exercise History Modal -->
-  <div id="exerciseHistoryModal" class="modal-overlay">
-    <div class="modal-box ex-hist-modal-box">
-      <div class="ex-hist-header">
-        <h3 id="exHistTitle">Exercise History</h3>
-        <button type="button" class="sec sm" id="closeExHistBtn" aria-label="Close">&#10005;</button>
-      </div>
-
-      <div class="ex-hist-stats-grid">
-        <div class="ex-hist-stat-card">
-          <div class="ex-hist-stat-label">All-Time Best:</div>
-          <div class="ex-hist-stat-val" id="exHistBestWt">--</div>
-        </div>
-        <div class="ex-hist-stat-card">
-          <div class="ex-hist-stat-label">Best Est. 1RM:</div>
-          <div class="ex-hist-stat-val" id="exHistBest1RM">--</div>
-        </div>
-        <div class="ex-hist-stat-card">
-          <div class="ex-hist-stat-label">Total Sessions:</div>
-          <div class="ex-hist-stat-val" id="exHistTotalSessions">0</div>
-        </div>
-      </div>
-
-      <div class="ex-hist-chart-card">
-        <div class="ex-hist-tabs" id="exHistMetricTabs">
-          <button type="button" class="ex-hist-tab active" data-ex-metric="1rm">Est. 1RM</button>
-          <button type="button" class="ex-hist-tab" data-ex-metric="maxWeight">Max Weight</button>
-          <button type="button" class="ex-hist-tab" data-ex-metric="volume">Volume</button>
-        </div>
-        <div id="exHistChartContainer"></div>
-      </div>
-
-      <div class="ex-hist-sessions-title">Recent Sessions</div>
-      <div id="exHistSessionList" class="ex-hist-session-list"></div>
-    </div>
-  </div>
-
   <!-- Finish Workout Modal -->
   <div id="finishModal" class="modal-overlay">
     <div class="modal-box">
@@ -1234,6 +1222,43 @@
         <button type="button" class="sec" id="modalContinueBtn">Keep Going</button>
         <button type="button" class="green" id="modalConfirmFinishBtn">Finish &amp; Save</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Exercise History Modal -->
+  <div id="exerciseHistoryModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px;">
+        <h3 id="exHistoryTitle" style="margin:0; line-height:1.25;">Exercise History</h3>
+        <button type="button" class="sec sm" id="closeExHistoryBtn" aria-label="Close">&#10005;</button>
+      </div>
+
+      <div class="ex-hist-stats-grid">
+        <div class="ex-hist-stat-box">
+          <div class="ex-hist-stat-lbl">All-Time Best</div>
+          <div class="ex-hist-stat-val" id="exHistBestWt">-- lbs</div>
+        </div>
+        <div class="ex-hist-stat-box">
+          <div class="ex-hist-stat-lbl">Best Est. 1RM</div>
+          <div class="ex-hist-stat-val" id="exHistBest1RM">-- lbs</div>
+        </div>
+        <div class="ex-hist-stat-box">
+          <div class="ex-hist-stat-lbl">Total Sessions</div>
+          <div class="ex-hist-stat-val" id="exHistTotalSessions">0</div>
+        </div>
+      </div>
+
+      <div class="ex-hist-chart-card">
+        <div class="ex-hist-tabs" id="exHistMetricTabs">
+          <button type="button" class="ex-hist-tab active" data-ex-metric="1rm">Est. 1RM</button>
+          <button type="button" class="ex-hist-tab" data-ex-metric="weight">Max Weight</button>
+          <button type="button" class="ex-hist-tab" data-ex-metric="volume">Volume</button>
+        </div>
+        <div id="exHistoryChartContainer"></div>
+      </div>
+
+      <div class="history-section-title" style="font-size:0.95rem;">Recent Sessions</div>
+      <div id="exHistorySessionsList"></div>
     </div>
   </div>
 
@@ -1301,6 +1326,14 @@
   <script src="./workouts.js"></script>
   <script src="./bodycomp.js"></script>
   <script>
+    window.addEventListener('load', function() {
+      var splash = document.getElementById('splashScreen');
+      if (splash) {
+        setTimeout(function() {
+          splash.classList.add('hide');
+        }, 1200);
+      }
+    });
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
     }

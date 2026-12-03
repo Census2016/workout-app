@@ -1,11 +1,11 @@
 {
-  "name": "Workout Tracker",
-  "short_name": "Workouts",
+  "name": "ELEVATE \u2014 Those Around You",
+  "short_name": "ELEVATE",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#121212",
+  "background_color": "#0d1117",
+  "theme_color": "#0d1117",
   "icons": [
     {
       "src": "./icon.png",
