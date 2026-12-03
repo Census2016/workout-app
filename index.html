@@ -342,11 +342,20 @@
       height: 36px;
       border-radius: 10px;
       background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.25);
       color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+    }
+    .ex-icon-btn {
+      padding: 0;
+      cursor: pointer;
+    }
+    .ex-icon-btn:hover {
+      background: rgba(59, 130, 246, 0.24);
+      border-color: var(--accent);
     }
     .ex-title-block {
       flex: 1;
@@ -534,6 +543,132 @@
       justify-self: end;
       padding: 10px 14px;
       font-size: 0.9rem;
+    }
+
+    /* ================= EXERCISE HISTORY MODAL ================= */
+    .ex-hist-modal-box {
+      max-width: 440px;
+    }
+    .ex-hist-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .ex-hist-header h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 0;
+    }
+    .ex-hist-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .ex-hist-stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .ex-hist-stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .ex-hist-stat-val {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .ex-hist-chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .ex-hist-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ex-hist-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+    }
+    .ex-hist-tab.active {
+      background: var(--card-elevated);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .ex-hist-sessions-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .ex-hist-session-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+    .ex-hist-session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ex-hist-date-badge {
+      min-width: 44px;
+      text-align: center;
+      padding-right: 10px;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .ex-hist-date-mon {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.1;
+    }
+    .ex-hist-date-day {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .ex-hist-sets-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ex-hist-set-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .ex-hist-set-line.is-top {
+      color: var(--text);
+      font-weight: 600;
     }
 
     /* ================= BODY COMP SCREEN ================= */
@@ -1050,6 +1185,43 @@
     <div class="nav-tabs">
       <button type="button" class="nav-tab active" id="navTabWorkouts">Workouts</button>
       <button type="button" class="nav-tab" id="navTabWeight">Body Comp</button>
+    </div>
+  </div>
+
+  <!-- Exercise History Modal -->
+  <div id="exerciseHistoryModal" class="modal-overlay">
+    <div class="modal-box ex-hist-modal-box">
+      <div class="ex-hist-header">
+        <h3 id="exHistTitle">Exercise History</h3>
+        <button type="button" class="sec sm" id="closeExHistBtn" aria-label="Close">&#10005;</button>
+      </div>
+
+      <div class="ex-hist-stats-grid">
+        <div class="ex-hist-stat-card">
+          <div class="ex-hist-stat-label">All-Time Best:</div>
+          <div class="ex-hist-stat-val" id="exHistBestWt">--</div>
+        </div>
+        <div class="ex-hist-stat-card">
+          <div class="ex-hist-stat-label">Best Est. 1RM:</div>
+          <div class="ex-hist-stat-val" id="exHistBest1RM">--</div>
+        </div>
+        <div class="ex-hist-stat-card">
+          <div class="ex-hist-stat-label">Total Sessions:</div>
+          <div class="ex-hist-stat-val" id="exHistTotalSessions">0</div>
+        </div>
+      </div>
+
+      <div class="ex-hist-chart-card">
+        <div class="ex-hist-tabs" id="exHistMetricTabs">
+          <button type="button" class="ex-hist-tab active" data-ex-metric="1rm">Est. 1RM</button>
+          <button type="button" class="ex-hist-tab" data-ex-metric="maxWeight">Max Weight</button>
+          <button type="button" class="ex-hist-tab" data-ex-metric="volume">Volume</button>
+        </div>
+        <div id="exHistChartContainer"></div>
+      </div>
+
+      <div class="ex-hist-sessions-title">Recent Sessions</div>
+      <div id="exHistSessionList" class="ex-hist-session-list"></div>
     </div>
   </div>
 

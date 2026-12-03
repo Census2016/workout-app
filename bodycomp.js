@@ -408,7 +408,6 @@
       var lbmLbsText = item.displayLbmLbs !== null ? (item.displayLbmLbs.toFixed(1) + ' lbs') : '--';
       var lbmKgText = item.displayLbmLbs !== null ? ((item.displayLbmLbs / 2.20462).toFixed(1) + ' kg') : '';
 
-      // Apply italic + lighter grey when BF% & LBM are estimated rather than measured
       var estClass = (!item.isMeasured && item.displayBf !== null) ? ' is-estimated' : '';
 
       return '<div class="history-row-card" data-bc-action="edit-weight" data-id="' + escapeHtml(entry.id) + '" data-idx="' + item.idx + '" role="button" tabindex="0" title="Tap to edit entry">' +
@@ -700,10 +699,11 @@
   function exportBackup() {
     var payload = {
       app: 'WorkoutTracker',
-      version: 4,
+      version: 5,
       exportedAt: new Date().toISOString(),
       workouts: JSON.parse(localStorage.getItem('user_workouts') || '[]'),
       prHistory: JSON.parse(localStorage.getItem('user_pr_history') || '{}'),
+      exerciseHistory: JSON.parse(localStorage.getItem('user_exercise_history') || '{}'),
       weightLogs: weightLogs,
       navyProfile: savedProfile
     };
@@ -733,6 +733,9 @@
         }
         localStorage.setItem('user_workouts', JSON.stringify(data.workouts));
         localStorage.setItem('user_pr_history', JSON.stringify(data.prHistory || {}));
+        if (data.exerciseHistory && typeof data.exerciseHistory === 'object') {
+          localStorage.setItem('user_exercise_history', JSON.stringify(data.exerciseHistory));
+        }
         weightLogs = Array.isArray(data.weightLogs) ? data.weightLogs : [];
         ensureLogIds();
         sortLogsDescending();

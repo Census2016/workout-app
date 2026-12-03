@@ -1,12 +1,18 @@
 // State & Storage
 var workouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
 var prHistory = JSON.parse(localStorage.getItem('user_pr_history') || '{}');
+var exerciseSessionHistory = JSON.parse(localStorage.getItem('user_exercise_history') || '{}');
 
 var draftWorkout = null;
 var editingWorkoutId = null;
 var previousScreen = 'screen-menu';
 var returnTargetExId = null;
 var baselinePRsForSession = {};
+
+// Exercise History Modal State
+var activeHistoryExKey = '';
+var activeHistoryExName = '';
+var activeHistoryMetric = '1rm';
 
 var REST_OPTIONS = [
   { label: '15s', sec: 15 },
@@ -50,8 +56,39 @@ function saveWorkoutsToStorage() {
   localStorage.setItem('user_workouts', JSON.stringify(workouts));
 }
 
-function seedPRsFromExistingWorkouts() {
-  var updated = false;
+function saveExerciseHistoryToStorage() {
+  localStorage.setItem('user_exercise_history', JSON.stringify(exerciseSessionHistory));
+}
+
+function getTodayIsoDate() {
+  var d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+function formatHistorySessionDate(isoDay) {
+  if (!isoDay) return { month: '', day: '' };
+  var parts = String(isoDay).split('-');
+  if (parts.length !== 3) return { month: isoDay, day: '' };
+  var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  if (isNaN(d.getTime())) return { month: isoDay, day: '' };
+  return {
+    month: d.toLocaleDateString(undefined, { month: 'short' }),
+    day: String(d.getDate())
+  };
+}
+
+function formatCompactChartDate(isoDay) {
+  var info = formatHistorySessionDate(isoDay);
+  return info.day ? (info.month + ' ' + info.day) : info.month;
+}
+
+function seedPRsAndHistoryFromExistingWorkouts() {
+  var prUpdated = false;
+  var histUpdated = false;
+  var todayIso = getTodayIsoDate();
+
   workouts.forEach(function(w) {
     (w.exercises || []).forEach(function(ex) {
       var key = normalizeExKey(ex.name);
@@ -59,25 +96,58 @@ function seedPRsFromExistingWorkouts() {
       if (!prHistory[key]) {
         prHistory[key] = { maxWeight: 0, repsByWeight: {} };
       }
+
+      var validSets = [];
       (ex.sets || []).forEach(function(s) {
         var wt = parseFloat(s.lbs);
         var rp = parseInt(s.reps, 10);
         if (wt > 0 && rp >= 1) {
           if (wt > prHistory[key].maxWeight) {
             prHistory[key].maxWeight = wt;
-            updated = true;
+            prUpdated = true;
           }
           var wtKey = String(wt);
           if (!prHistory[key].repsByWeight[wtKey] || rp > prHistory[key].repsByWeight[wtKey]) {
             prHistory[key].repsByWeight[wtKey] = rp;
-            updated = true;
+            prUpdated = true;
           }
+          validSets.push({
+            lbs: wt,
+            reps: rp,
+            est1RM: computeSet1RM(wt, rp) || Math.round(wt),
+            isPR: false
+          });
         }
       });
+
+      if (validSets.length > 0 && (!exerciseSessionHistory[key] || exerciseSessionHistory[key].length === 0)) {
+        var maxWt = 0;
+        var max1RM = 0;
+        var totalVol = 0;
+        validSets.forEach(function(vs) {
+          if (vs.lbs > maxWt) maxWt = vs.lbs;
+          if (vs.est1RM > max1RM) max1RM = vs.est1RM;
+          totalVol += (vs.lbs * vs.reps);
+        });
+        exerciseSessionHistory[key] = [{
+          id: 'seed-' + (w.id || Date.now()) + '-' + key,
+          isoDay: w.lastCompletedIso || todayIso,
+          workoutName: w.name || 'Workout',
+          sets: validSets,
+          maxWeight: maxWt,
+          max1RM: max1RM,
+          totalVolume: Math.round(totalVol)
+        }];
+        histUpdated = true;
+      }
     });
   });
-  if (updated) {
+
+  if (prUpdated) {
     localStorage.setItem('user_pr_history', JSON.stringify(prHistory));
+  }
+  if (histUpdated) {
+    saveExerciseHistoryToStorage();
   }
 }
 
@@ -485,34 +555,79 @@ function confirmFinishWorkout() {
   timerInterval = null;
   stopRestTimer();
 
+  evaluateSessionPRs();
+
+  var todayIso = getTodayIsoDate();
   if (timerSeconds > 0) {
     draftWorkout.lastDuration = formatTime(timerSeconds);
   }
+  draftWorkout.lastCompletedIso = todayIso;
 
   draftWorkout.exercises.forEach(function(ex) {
     var key = normalizeExKey(ex.name);
     if (key && !prHistory[key]) {
       prHistory[key] = { maxWeight: 0, repsByWeight: {} };
     }
+
+    var loggedSetsForSession = [];
+    var hasAnyCheckedSet = ex.sets.some(function(s) { return Boolean(s.done); });
+
     ex.sets.forEach(function(s) {
       var wt = parseFloat(s.lbs);
       var rp = parseInt(s.reps, 10);
+      var shouldRecord = hasAnyCheckedSet ? Boolean(s.done) : (wt > 0 && rp >= 1);
+
       if (key && wt > 0 && rp >= 1) {
         if (wt > prHistory[key].maxWeight) prHistory[key].maxWeight = wt;
         var wtKey = String(wt);
         if (!prHistory[key].repsByWeight[wtKey] || rp > prHistory[key].repsByWeight[wtKey]) {
           prHistory[key].repsByWeight[wtKey] = rp;
         }
+        if (shouldRecord) {
+          loggedSetsForSession.push({
+            lbs: wt,
+            reps: rp,
+            est1RM: computeSet1RM(wt, rp) || Math.round(wt),
+            isPR: Boolean(s.isPR)
+          });
+        }
       }
+
       delete s.done;
       delete s.isPR;
       delete s.prevLbs;
       delete s.prevReps;
     });
+
+    if (key && loggedSetsForSession.length > 0) {
+      if (!Array.isArray(exerciseSessionHistory[key])) {
+        exerciseSessionHistory[key] = [];
+      }
+      var maxWt = 0;
+      var max1RM = 0;
+      var totalVol = 0;
+      loggedSetsForSession.forEach(function(ls) {
+        if (ls.lbs > maxWt) maxWt = ls.lbs;
+        if (ls.est1RM > max1RM) max1RM = ls.est1RM;
+        totalVol += (ls.lbs * ls.reps);
+      });
+
+      exerciseSessionHistory[key].unshift({
+        id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
+        isoDay: todayIso,
+        workoutName: draftWorkout.name || 'Workout',
+        sets: loggedSetsForSession,
+        maxWeight: maxWt,
+        max1RM: max1RM,
+        totalVolume: Math.round(totalVol)
+      });
+    }
+
     delete ex.noteOpen;
   });
 
   localStorage.setItem('user_pr_history', JSON.stringify(prHistory));
+  saveExerciseHistoryToStorage();
 
   var idx = workouts.findIndex(function(w) { return w.id === draftWorkout.id; });
   if (idx !== -1) {
@@ -522,6 +637,208 @@ function confirmFinishWorkout() {
 
   renderMainMenu();
   showScreen('screen-menu');
+}
+
+// ==================== EXERCISE HISTORY MODAL ====================
+function openExerciseHistoryModal(exIdx) {
+  if (!draftWorkout || !draftWorkout.exercises[exIdx]) return;
+  var ex = draftWorkout.exercises[exIdx];
+  var rawName = (ex.name || '').trim() || 'Exercise';
+  activeHistoryExName = rawName;
+  activeHistoryExKey = normalizeExKey(rawName);
+  activeHistoryMetric = '1rm';
+
+  var titleEl = document.getElementById('exHistTitle');
+  if (titleEl) {
+    titleEl.textContent = 'Exercise History — ' + rawName;
+  }
+
+  document.querySelectorAll('#exHistMetricTabs .chart-tab').forEach(function(btn) {
+    btn.classList.toggle('active', btn.getAttribute('data-hist-metric') === activeHistoryMetric);
+  });
+
+  renderExerciseHistoryModal();
+
+  var modal = document.getElementById('exerciseHistoryModal');
+  if (modal) {
+    modal.classList.add('active');
+    modal.style.display = 'flex';
+  }
+}
+
+function closeExerciseHistoryModal() {
+  var modal = document.getElementById('exerciseHistoryModal');
+  if (modal) {
+    modal.classList.remove('active');
+    modal.style.display = 'none';
+  }
+}
+
+function renderExerciseHistoryModal() {
+  var sessions = (activeHistoryExKey && Array.isArray(exerciseSessionHistory[activeHistoryExKey]))
+    ? exerciseSessionHistory[activeHistoryExKey]
+    : [];
+
+  var bestWtEl = document.getElementById('exHistBestWt');
+  var best1rmEl = document.getElementById('exHistBest1rm');
+  var totalSessionsEl = document.getElementById('exHistTotalSessions');
+  var chartEl = document.getElementById('exHistChartContainer');
+  var listEl = document.getElementById('exHistSessionsList');
+
+  if (!bestWtEl || !best1rmEl || !totalSessionsEl || !chartEl || !listEl) return;
+
+  var allTimeBestWt = 0;
+  var allTimeBest1RM = 0;
+
+  if (activeHistoryExKey && prHistory[activeHistoryExKey]) {
+    allTimeBestWt = prHistory[activeHistoryExKey].maxWeight || 0;
+    var rbw = prHistory[activeHistoryExKey].repsByWeight || {};
+    Object.keys(rbw).forEach(function(wKey) {
+      var est = computeSet1RM(parseFloat(wKey), rbw[wKey]);
+      if (est && est > allTimeBest1RM) allTimeBest1RM = est;
+    });
+  }
+
+  sessions.forEach(function(sess) {
+    if (sess.maxWeight > allTimeBestWt) allTimeBestWt = sess.maxWeight;
+    if (sess.max1RM > allTimeBest1RM) allTimeBest1RM = sess.max1RM;
+  });
+
+  bestWtEl.textContent = allTimeBestWt > 0 ? (allTimeBestWt + ' lbs') : '-- lbs';
+  best1rmEl.textContent = allTimeBest1RM > 0 ? (allTimeBest1RM + ' lbs') : '-- lbs';
+  totalSessionsEl.textContent = String(sessions.length);
+
+  if (sessions.length === 0) {
+    chartEl.innerHTML = '<div class="chart-empty-msg">Complete a workout with <strong>' + escapeHtml(activeHistoryExName) + '</strong> to track your progress graph.</div>';
+    listEl.innerHTML = '<div style="text-align:center; color:var(--muted); padding:20px 12px; background:var(--surface); border-radius:12px; border:1px dashed var(--border); font-size:0.85rem;">No past sessions recorded for this exercise yet.</div>';
+    return;
+  }
+
+  // Chronological order for chart (oldest -> newest)
+  var chronological = sessions.slice().reverse();
+  var points = chronological.map(function(sess) {
+    var val = 0;
+    if (activeHistoryMetric === '1rm') val = Number(sess.max1RM) || 0;
+    else if (activeHistoryMetric === 'maxwt') val = Number(sess.maxWeight) || 0;
+    else if (activeHistoryMetric === 'volume') val = Number(sess.totalVolume) || 0;
+    return {
+      label: formatCompactChartDate(sess.isoDay),
+      val: val
+    };
+  }).filter(function(p) { return p.val > 0; });
+
+  renderExerciseHistoryChart(chartEl, points);
+
+  // Recent Sessions Cards (newest -> oldest)
+  listEl.innerHTML = sessions.map(function(sess) {
+    var dParts = formatHistorySessionDate(sess.isoDay);
+    var setsHtml = (sess.sets || []).map(function(st) {
+      var prSuffix = st.isPR ? ' (PR) <span class="pr-inline-tag">PR</span>' : '';
+      return '<div class="ex-hist-set-line">' +
+        escapeHtml(st.lbs) + ' lbs &times; ' + escapeHtml(st.reps) + ' rep' + (Number(st.reps) === 1 ? '' : 's') +
+        prSuffix +
+      '</div>';
+    }).join('');
+
+    return '<div class="ex-hist-session-card">' +
+      '<div class="ex-hist-date-box">' +
+        '<div class="ex-hist-date-month">' + escapeHtml(dParts.month) + '</div>' +
+        '<div class="ex-hist-date-day">' + escapeHtml(dParts.day) + '</div>' +
+      '</div>' +
+      '<div class="ex-hist-sets-col">' + setsHtml + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderExerciseHistoryChart(container, points) {
+  if (!points || points.length === 0) {
+    container.innerHTML = '<div class="chart-empty-msg">No data available for this metric yet.</div>';
+    return;
+  }
+
+  var w = 360;
+  var h = 148;
+  var padX = 26;
+  var padTop = 34;
+  var padBot = 24;
+
+  if (points.length === 1) {
+    var p0 = points[0];
+    var cx = w / 2;
+    var cy = h / 2 + 4;
+    var pillTxt = p0.label + ': ' + p0.val + ' lbs';
+    var pillW = Math.max(96, pillTxt.length * 6.6 + 16);
+    var pillX = cx - pillW / 2;
+    var pillY = cy - 32;
+
+    container.innerHTML =
+      '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%; height:148px; display:block;">' +
+        '<line x1="' + padX + '" y1="' + cy + '" x2="' + (w - padX) + '" y2="' + cy + '" stroke="rgba(59,130,246,0.28)" stroke-width="1.5" stroke-dasharray="4 4" />' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="8" fill="rgba(59,130,246,0.25)" />' +
+        '<circle cx="' + cx + '" cy="' + cy + '" r="4.5" fill="#60a5fa" stroke="#ffffff" stroke-width="1.5" />' +
+        '<rect x="' + pillX.toFixed(1) + '" y="' + pillY.toFixed(1) + '" width="' + pillW.toFixed(1) + '" height="20" rx="6" fill="#212a3a" stroke="#3b82f6" stroke-width="1" />' +
+        '<text x="' + cx + '" y="' + (pillY + 13.5).toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">' + escapeHtml(pillTxt) + '</text>' +
+        '<text x="' + cx + '" y="' + (h - 4) + '" text-anchor="middle" fill="#8b98ae" font-size="10">' + escapeHtml(p0.label) + '</text>' +
+      '</svg>';
+    return;
+  }
+
+  var vals = points.map(function(p) { return p.val; });
+  var minVal = Math.min.apply(null, vals);
+  var maxVal = Math.max.apply(null, vals);
+  var span = maxVal - minVal;
+  if (span === 0) span = 1;
+
+  var coords = points.map(function(p, idx) {
+    var x = padX + (idx / (points.length - 1)) * (w - padX * 2);
+    var norm = (p.val - minVal) / span;
+    var y = (h - padBot) - norm * (h - padTop - padBot);
+    return { x: x, y: y, val: p.val, label: p.label };
+  });
+
+  var linePath = coords.map(function(c, i) {
+    return (i === 0 ? 'M ' : 'L ') + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+  }).join(' ');
+
+  var areaPath = linePath +
+    ' L ' + coords[coords.length - 1].x.toFixed(1) + ' ' + (h - padBot) +
+    ' L ' + coords[0].x.toFixed(1) + ' ' + (h - padBot) + ' Z';
+
+  var dotsHtml = coords.map(function(c, i) {
+    var isLast = i === coords.length - 1;
+    if (isLast) {
+      var badgeText = c.label + ': ' + c.val + ' lbs';
+      var boxW = Math.max(96, badgeText.length * 6.5 + 16);
+      var boxX = Math.min(w - boxW - 4, Math.max(4, c.x - boxW + 12));
+      var boxY = Math.max(3, c.y - 30);
+
+      return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="8" fill="rgba(59,130,246,0.28)" />' +
+             '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="4.5" fill="#60a5fa" stroke="#ffffff" stroke-width="1.5" />' +
+             '<rect x="' + boxX.toFixed(1) + '" y="' + boxY.toFixed(1) + '" width="' + boxW.toFixed(1) + '" height="20" rx="6" fill="#212a3a" stroke="#3b82f6" stroke-width="1" />' +
+             '<text x="' + (boxX + boxW / 2).toFixed(1) + '" y="' + (boxY + 13.5).toFixed(1) + '" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-weight="700">' + escapeHtml(badgeText) + '</text>';
+    }
+    return '<circle cx="' + c.x.toFixed(1) + '" cy="' + c.y.toFixed(1) + '" r="3.2" fill="#3b82f6" />';
+  }).join('');
+
+  var firstLabel = escapeHtml(coords[0].label);
+  var midLabel = coords.length >= 3 ? escapeHtml(coords[Math.floor(coords.length / 2)].label) : '';
+  var lastLabel = escapeHtml(coords[coords.length - 1].label);
+
+  container.innerHTML =
+    '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" style="width:100%; height:148px; display:block;">' +
+      '<defs>' +
+        '<linearGradient id="exHistGrad" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#3b82f6" stop-opacity="0.42" />' +
+          '<stop offset="100%" stop-color="#3b82f6" stop-opacity="0.0" />' +
+        '</linearGradient>' +
+      '</defs>' +
+      '<path d="' + areaPath + '" fill="url(#exHistGrad)" />' +
+      '<path d="' + linePath + '" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />' +
+      dotsHtml +
+      '<text x="' + padX + '" y="' + (h - 4) + '" text-anchor="start" fill="#8b98ae" font-size="10">' + firstLabel + '</text>' +
+      (midLabel ? '<text x="' + (w / 2) + '" y="' + (h - 4) + '" text-anchor="middle" fill="#8b98ae" font-size="10">' + midLabel + '</text>' : '') +
+      '<text x="' + (w - padX) + '" y="' + (h - 4) + '" text-anchor="end" fill="#8b98ae" font-size="10">' + lastLabel + '</text>' +
+    '</svg>';
 }
 
 // ==================== RENDER EXERCISES ====================
@@ -605,9 +922,13 @@ function renderExercises(mode) {
       ? '<div class="ex-prev-footer">' + escapeHtml(getPreviousSummaryText(ex)) + '</div>'
       : '';
 
+    var iconTileHtml = mode === 'active'
+      ? '<button type="button" class="ex-icon-tile ex-icon-btn" data-action="open-ex-history" data-ex="' + exIdx + '" title="View Exercise Progress History" aria-label="View Exercise Progress History">' + DUMBBELL_SVG + '</button>'
+      : '<div class="ex-icon-tile">' + DUMBBELL_SVG + '</div>';
+
     return '<div class="exercise-card" id="ex-card-' + mode + '-' + exIdx + '">' +
       '<div class="ex-header">' +
-        '<div class="ex-icon-tile">' + DUMBBELL_SVG + '</div>' +
+        iconTileHtml +
         '<div class="ex-title-block">' +
           '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" data-mode="' + mode + '" />' +
           '<div class="ex-set-subtitle">' + setCountLabel + '</div>' +
@@ -747,7 +1068,32 @@ document.getElementById('calcReturnBtn').addEventListener('click', function() {
 
 document.getElementById('skipRestBtn').addEventListener('click', stopRestTimer);
 
+var closeExHistBtn = document.getElementById('closeExHistoryBtn');
+if (closeExHistBtn) {
+  closeExHistBtn.addEventListener('click', closeExerciseHistoryModal);
+}
+
+var exHistOverlay = document.getElementById('exerciseHistoryModal');
+if (exHistOverlay) {
+  exHistOverlay.addEventListener('click', function(e) {
+    if (e.target === exHistOverlay) closeExerciseHistoryModal();
+  });
+}
+
 document.addEventListener('click', function(e) {
+  var histTab = e.target.closest('[data-hist-metric]');
+  if (histTab) {
+    var m = histTab.getAttribute('data-hist-metric');
+    if (m) {
+      activeHistoryMetric = m;
+      document.querySelectorAll('#exHistMetricTabs .chart-tab').forEach(function(t) {
+        t.classList.toggle('active', t === histTab);
+      });
+      renderExerciseHistoryModal();
+    }
+    return;
+  }
+
   var actionEl = e.target.closest('[data-action]');
   if (!actionEl) {
     if (!e.target.closest('.dropdown')) closeAllDropdowns();
@@ -764,6 +1110,8 @@ document.addEventListener('click', function(e) {
   if (action === 'open-workout') {
     if (e.target.closest('.wc-actions')) return;
     openActiveWorkout(id);
+  } else if (action === 'open-ex-history') {
+    openExerciseHistoryModal(exIdx);
   } else if (action === 'move-workout-up') {
     e.stopPropagation();
     closeAllDropdowns();
@@ -877,7 +1225,8 @@ document.addEventListener('change', function(e) {
 function initWorkoutsApp() {
   workouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
   prHistory = JSON.parse(localStorage.getItem('user_pr_history') || '{}');
-  seedPRsFromExistingWorkouts();
+  exerciseSessionHistory = JSON.parse(localStorage.getItem('user_exercise_history') || '{}');
+  seedPRsAndHistoryFromExistingWorkouts();
   renderMainMenu();
 }
 
