@@ -1,5 +1,5 @@
-const CACHE_NAME = 'elevate-tracker-gh-v38';
-const ASSETS = ['./', './index.html', './workouts.js', './bodycomp.js', './manifest.json', './icon.png'];
+const CACHE_NAME = 'elevate-tracker-gh-v39';
+const ASSETS = ['./', './index.html', './workouts.js', './bodycomp.js', './manifest.json', './icon.png', './splash.png'];
 
 self.addEventListener('install', function(e) {
   self.skipWaiting();
