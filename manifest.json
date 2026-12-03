@@ -1,6 +1,6 @@
 {
-  "name": "ELEVATE \u2014 Those Around You",
-  "short_name": "ELEVATE",
+  "name": "Elevate",
+  "short_name": "Elevate",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

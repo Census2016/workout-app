@@ -6,7 +6,8 @@
   <meta name="theme-color" content="#0d1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ELEVATE — Those Around You</title>
+  <meta name="apple-mobile-web-app-title" content="Elevate" />
+  <title>Elevate</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon.png" />
   <style>
@@ -51,8 +52,8 @@
     #splashScreen {
       position: fixed;
       inset: 0;
+      background: #0d1117;
       z-index: 9999;
-      background: #0b111c;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -67,21 +68,21 @@
       pointer-events: none;
     }
     .splash-title {
-      font-size: clamp(2.8rem, 11vw, 4.4rem);
+      font-size: clamp(2.8rem, 11vw, 4.2rem);
       font-weight: 900;
       letter-spacing: 0.08em;
-      color: #ffffff;
       text-transform: uppercase;
-      line-height: 1.05;
+      color: #ffffff;
       text-shadow: 0 0 28px rgba(59, 130, 246, 0.45);
+      line-height: 1.05;
     }
     .splash-subtitle {
-      margin-top: 12px;
-      font-size: clamp(0.88rem, 3.2vw, 1.15rem);
-      font-weight: 600;
-      letter-spacing: 0.34em;
-      color: #93a4be;
+      margin-top: 10px;
+      font-size: clamp(0.82rem, 3vw, 1.05rem);
+      font-weight: 700;
+      letter-spacing: 0.28em;
       text-transform: uppercase;
+      color: #8b98ae;
     }
 
     .container {
@@ -379,21 +380,23 @@
       height: 36px;
       border-radius: 10px;
       background: rgba(59, 130, 246, 0.12);
-      border: 1px solid transparent;
+      border: 1px solid rgba(59, 130, 246, 0.25);
       color: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .ex-icon-btn {
+    .ex-icon-tile.is-clickable {
       cursor: pointer;
-      border-color: rgba(59, 130, 246, 0.32);
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
-    .ex-icon-btn:hover {
+    .ex-icon-tile.is-clickable:hover {
       background: rgba(59, 130, 246, 0.24);
       border-color: var(--accent);
+    }
+    .ex-icon-tile.is-clickable:active {
+      transform: scale(0.95);
     }
     .ex-title-block {
       flex: 1;
@@ -588,7 +591,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .ex-hist-stat-box {
       background: var(--surface);
@@ -604,7 +607,7 @@
       margin-bottom: 3px;
     }
     .ex-hist-stat-val {
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       font-weight: 800;
       color: var(--text);
     }
@@ -612,34 +615,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 10px 8px;
+      padding: 12px;
       margin-bottom: 14px;
-    }
-    .ex-hist-tabs {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .ex-hist-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      border-radius: 999px;
-    }
-    .ex-hist-tab.active {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: var(--accent);
-      color: var(--text);
-    }
-    #exHistoryChartContainer {
-      width: 100%;
-      min-height: 135px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
     .ex-hist-session-card {
       background: var(--surface);
@@ -654,15 +631,18 @@
     .ex-hist-date-badge {
       min-width: 44px;
       text-align: center;
-      padding-right: 10px;
-      border-right: 1px solid var(--border);
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 4px;
       flex-shrink: 0;
     }
     .ex-hist-date-mon {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      color: var(--muted);
       text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.1;
     }
     .ex-hist-date-day {
       font-size: 0.98rem;
@@ -673,21 +653,20 @@
     .ex-hist-sets-col {
       flex: 1;
       min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
     }
     .ex-hist-set-line {
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: var(--text);
       display: flex;
       align-items: center;
       gap: 6px;
+      line-height: 1.35;
     }
-    .ex-hist-set-line.is-secondary {
-      color: var(--muted);
+    .ex-hist-set-line.sub {
+      font-size: 0.78rem;
       font-weight: 500;
+      color: var(--muted);
     }
 
     /* ================= BODY COMP SCREEN ================= */
@@ -915,7 +894,6 @@
       justify-content: space-between;
       gap: 6px;
     }
-    /* Styling for unmeasured / estimated values */
     .is-estimated {
       font-style: italic;
       font-weight: 500;
@@ -1000,7 +978,7 @@
 <body>
 
   <!-- ================= STARTUP SPLASH SCREEN ================= -->
-  <div id="splashScreen" aria-label="ELEVATE — Those Around You">
+  <div id="splashScreen" aria-hidden="true">
     <div class="splash-title">ELEVATE</div>
     <div class="splash-subtitle">THOSE AROUND YOU</div>
   </div>
@@ -1228,9 +1206,12 @@
   <!-- Exercise History Modal -->
   <div id="exerciseHistoryModal" class="modal-overlay">
     <div class="modal-box">
-      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px;">
-        <h3 id="exHistoryTitle" style="margin:0; line-height:1.25;">Exercise History</h3>
-        <button type="button" class="sec sm" id="closeExHistoryBtn" aria-label="Close">&#10005;</button>
+      <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:14px;">
+        <div>
+          <div style="font-size:0.78rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.04em;">Exercise History</div>
+          <h3 id="exHistTitle" style="margin:2px 0 0; font-size:1.25rem;">Exercise</h3>
+        </div>
+        <button type="button" class="sec sm" id="closeExHistBtn">&#10005;</button>
       </div>
 
       <div class="ex-hist-stats-grid">
@@ -1244,21 +1225,21 @@
         </div>
         <div class="ex-hist-stat-box">
           <div class="ex-hist-stat-lbl">Total Sessions</div>
-          <div class="ex-hist-stat-val" id="exHistTotalSessions">0</div>
+          <div class="ex-hist-stat-val" id="exHistSessions">0</div>
         </div>
       </div>
 
       <div class="ex-hist-chart-card">
-        <div class="ex-hist-tabs" id="exHistMetricTabs">
-          <button type="button" class="ex-hist-tab active" data-ex-metric="1rm">Est. 1RM</button>
-          <button type="button" class="ex-hist-tab" data-ex-metric="weight">Max Weight</button>
-          <button type="button" class="ex-hist-tab" data-ex-metric="volume">Volume</button>
+        <div class="chart-tabs" id="exHistMetricTabs" style="margin-bottom:8px;">
+          <button type="button" class="chart-tab active" data-exhist-metric="orm">Est. 1RM</button>
+          <button type="button" class="chart-tab" data-exhist-metric="maxWt">Max Weight</button>
+          <button type="button" class="chart-tab" data-exhist-metric="volume">Volume</button>
         </div>
-        <div id="exHistoryChartContainer"></div>
+        <div id="exHistChartContainer" style="width:100%; min-height:135px; display:flex; align-items:center; justify-content:center;"></div>
       </div>
 
-      <div class="history-section-title" style="font-size:0.95rem;">Recent Sessions</div>
-      <div id="exHistorySessionsList"></div>
+      <div class="history-section-title" style="font-size:0.95rem; margin-bottom:8px;">Recent Sessions</div>
+      <div id="exHistSessionsList"></div>
     </div>
   </div>
 
@@ -1323,17 +1304,22 @@
     </div>
   </div>
 
-  <script src="./workouts.js"></script>
-  <script src="./bodycomp.js"></script>
   <script>
-    window.addEventListener('load', function() {
+    (function() {
       var splash = document.getElementById('splashScreen');
       if (splash) {
         setTimeout(function() {
           splash.classList.add('hide');
-        }, 1200);
+          setTimeout(function() {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+          }, 500);
+        }, 1250);
       }
-    });
+    })();
+  </script>
+  <script src="./workouts.js"></script>
+  <script src="./bodycomp.js"></script>
+  <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
     }
