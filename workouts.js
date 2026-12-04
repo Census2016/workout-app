@@ -39,6 +39,7 @@ var restInterval = null;
 var audioCtx = null;
 
 var DUMBBELL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11"/><path d="M17.5 6.5v11"/><path d="M3 8.5v7"/><path d="M21 8.5v7"/><path d="M6.5 12h11"/></svg>';
+var GRIP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="19" r="1"/></svg>';
 
 function escapeHtml(str) {
   return String(str || '')
@@ -852,6 +853,17 @@ function getPreviousSummaryText(ex) {
   return 'Previous: No prior sets';
 }
 
+function getCurrentExerciseIndex() {
+  if (!draftWorkout || !Array.isArray(draftWorkout.exercises)) return -1;
+  for (var i = 0; i < draftWorkout.exercises.length; i++) {
+    var sets = draftWorkout.exercises[i].sets || [];
+    if (sets.length === 0 || sets.some(function(s) { return !s.done; })) {
+      return i;
+    }
+  }
+  return -1;
+}
+
 function renderExercises(mode) {
   if (mode === 'active') evaluateSessionPRs();
 
@@ -859,25 +871,24 @@ function renderExercises(mode) {
     mode === 'template' ? 'templateExercisesContainer' : 'activeExercisesContainer'
   );
   if (!container) return;
-  var totalEx = draftWorkout.exercises.length;
+
+  var currentExIdx = mode === 'active' ? getCurrentExerciseIndex() : -1;
 
   container.innerHTML = draftWorkout.exercises.map(function(ex, exIdx) {
+    var isCurrent = (mode === 'active' && exIdx === currentExIdx);
+    var cardClass = 'exercise-card' + (isCurrent ? ' is-current-ex' : '');
+    var currentBadgeHtml = isCurrent ? '<span class="ex-current-badge">CURRENT</span>' : '';
+
     var currentRest = ex.restSec || 60;
     var restOptionsHtml = REST_OPTIONS.map(function(opt) {
       var sel = opt.sec === currentRest ? ' selected' : '';
       return '<option value="' + opt.sec + '"' + sel + '>Rest: ' + opt.label + '</option>';
     }).join('');
 
-    var upDisabled = exIdx === 0 ? ' disabled' : '';
-    var downDisabled = exIdx === totalEx - 1 ? ' disabled' : '';
-
-    var reorderHtml =
-      '<button type="button" class="sec sm" data-action="move-ex-up" data-ex="' + exIdx + '" data-mode="' + mode + '"' + upDisabled + '>&#9650;</button>' +
-      '<button type="button" class="sec sm" data-action="move-ex-down" data-ex="' + exIdx + '" data-mode="' + mode + '"' + downDisabled + '>&#9660;</button>';
-
     var hasNote = Boolean(ex.note && ex.note.trim().length > 0);
     var noteActiveClass = hasNote ? ' has-note' : '';
     var noteToggleBtn = '<button type="button" class="sec sm' + noteActiveClass + '" data-action="toggle-note" data-ex="' + exIdx + '" data-mode="' + mode + '">Notes</button>';
+    var orderBtn = '<button type="button" class="sec sm" data-action="open-order-modal" data-mode="' + mode + '">' + GRIP_SVG + ' Order</button>';
 
     var removeBtn = '<button type="button" class="red sm ex-remove-btn" data-action="remove-ex" data-ex="' + exIdx + '" data-mode="' + mode + '">&#10005;</button>';
 
@@ -926,18 +937,21 @@ function renderExercises(mode) {
       ? '<button type="button" class="ex-icon-tile ex-icon-btn" data-action="open-ex-history" data-ex="' + exIdx + '" title="View Exercise Progress History" aria-label="View Exercise Progress History">' + DUMBBELL_SVG + '</button>'
       : '<div class="ex-icon-tile">' + DUMBBELL_SVG + '</div>';
 
-    return '<div class="exercise-card" id="ex-card-' + mode + '-' + exIdx + '">' +
+    return '<div class="' + cardClass + '" id="ex-card-' + mode + '-' + exIdx + '">' +
       '<div class="ex-header">' +
         iconTileHtml +
         '<div class="ex-title-block">' +
-          '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" data-mode="' + mode + '" />' +
+          '<div class="ex-title-row">' +
+            '<input type="text" class="ex-name-input" placeholder="Exercise Name" value="' + escapeHtml(ex.name) + '" data-field="ex-name" data-ex="' + exIdx + '" data-mode="' + mode + '" />' +
+            currentBadgeHtml +
+          '</div>' +
           '<div class="ex-set-subtitle">' + setCountLabel + '</div>' +
         '</div>' +
         removeBtn +
       '</div>' +
       '<div class="ex-toolbar">' +
-        reorderHtml +
         noteToggleBtn +
+        orderBtn +
         '<select class="rest-select" data-field="rest-sec" data-ex="' + exIdx + '">' + restOptionsHtml + '</select>' +
       '</div>' +
       noteBoxHtml +
@@ -952,6 +966,10 @@ function renderExercises(mode) {
       '</div>' +
     '</div>';
   }).join('');
+
+  if (typeof window.syncWorkoutUx === 'function') {
+    window.syncWorkoutUx(mode);
+  }
 }
 
 function refreshSetMetricsInPlace(mode) {
@@ -1112,6 +1130,10 @@ document.addEventListener('click', function(e) {
     openActiveWorkout(id);
   } else if (action === 'open-ex-history') {
     openExerciseHistoryModal(exIdx);
+  } else if (action === 'open-order-modal') {
+    if (typeof window.openExerciseOrderModal === 'function') {
+      window.openExerciseOrderModal(mode);
+    }
   } else if (action === 'move-workout-up') {
     e.stopPropagation();
     closeAllDropdowns();
