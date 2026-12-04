@@ -599,7 +599,7 @@
       gap: 8px;
     }
 
-    /* Floating Rest Banner (Extra-large centered digits) */
+    /* Floating Rest Banner */
     #restBanner {
       display: none;
       position: fixed;
@@ -800,7 +800,7 @@
       margin: 12px 0;
     }
 
-    /* Recent History 4-Column Rows (Date, Weight, Body Fat, Lean Mass) */
+    /* Recent History 4-Column Rows */
     .history-section-title {
       font-size: 1.05rem;
       font-weight: 700;
@@ -979,19 +979,6 @@
       justify-content: center;
       gap: 6px;
       margin-bottom: 8px;
-    }
-    .ex-hist-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--muted);
-      padding: 5px 11px;
-      font-size: 0.78rem;
-      border-radius: 999px;
-    }
-    .ex-hist-tab.active {
-      background: rgba(59, 130, 246, 0.16);
-      border-color: var(--accent);
-      color: var(--text);
     }
     #exHistChartContainer {
       width: 100%;
@@ -1179,7 +1166,7 @@
   <!-- ================= SCREEN 3: ACTIVE WORKOUT ================= -->
   <div id="screen-active" class="screen">
     <div class="sticky-workout-bar">
-      <button type="button" class="sec active-back-btn" id="activeBackBtn" title="Return to My Workouts" aria-label="Return to My Workouts">&larr;</button>
+      <button type="button" class="sec active-back-btn" id="activeBackBtn" title="Minimize Workout" aria-label="Minimize Workout">&larr;</button>
 
       <button type="button" class="timer-pill-btn" id="timerControlBtn" aria-label="Start or pause workout timer">
         <span class="live-dot"></span>
@@ -1506,6 +1493,7 @@
   <script src="./bodycomp.js"></script>
   <script src="./platecalc.js"></script>
   <script src="./library.js"></script>
+  <script src="./active-pill.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
