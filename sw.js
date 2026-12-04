@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elevate-tracker-gh-v45';
+const CACHE_NAME = 'elevate-tracker-gh-v46';
 const ASSETS = [
   './',
   './index.html',

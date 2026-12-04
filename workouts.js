@@ -422,19 +422,20 @@ function saveWorkoutTemplate() {
 
 // ==================== ACTIVE WORKOUT & PR TROPHIES ====================
 function updateLiveStatusUI(state) {
-  var row = document.getElementById('liveStatusRow');
-  var txt = document.getElementById('liveStatusText');
-  if (!row || !txt) return;
+  var pillBtn = document.getElementById('timerControlBtn');
+  var iconEl = document.getElementById('timerToggleIcon');
+  if (!pillBtn || !iconEl) return;
+
+  pillBtn.classList.remove('is-live', 'is-paused');
 
   if (state === 'running') {
-    row.classList.add('is-live');
-    txt.textContent = 'Live';
+    pillBtn.classList.add('is-live');
+    iconEl.innerHTML = '&#10074;&#10074;';
   } else if (state === 'paused') {
-    row.classList.remove('is-live');
-    txt.textContent = 'Paused';
+    pillBtn.classList.add('is-paused');
+    iconEl.innerHTML = '&#9654;';
   } else {
-    row.classList.remove('is-live');
-    txt.textContent = 'Ready';
+    iconEl.innerHTML = '&#9654;';
   }
 }
 
@@ -470,10 +471,6 @@ function openActiveWorkout(workoutId, idxFallback) {
   timerState = 'stopped';
   document.getElementById('activeTimer').textContent = '00:00:00';
   updateLiveStatusUI('stopped');
-
-  var btn = document.getElementById('timerControlBtn');
-  btn.innerHTML = '&#9654; Start';
-  btn.className = 'primary';
 
   stopRestTimer();
   renderExercises('active');
@@ -539,12 +536,9 @@ function evaluateSessionPRs() {
 
 function handleTimerButton() {
   unlockAudio();
-  var btn = document.getElementById('timerControlBtn');
 
   if (timerState === 'stopped' || timerState === 'paused') {
     timerState = 'running';
-    btn.innerHTML = '&#10074;&#10074; Pause';
-    btn.className = 'primary';
     updateLiveStatusUI('running');
     timerInterval = setInterval(function() {
       timerSeconds++;
@@ -554,8 +548,6 @@ function handleTimerButton() {
     timerState = 'paused';
     clearInterval(timerInterval);
     timerInterval = null;
-    btn.innerHTML = '&#9654; Resume';
-    btn.className = 'green';
     updateLiveStatusUI('paused');
   }
 }
@@ -917,7 +909,7 @@ function renderExercises(mode) {
 
     var doneHeader = mode === 'active' ? '<th style="width:42px;"></th>' : '';
     var setCountLabel = ex.sets.length + ' set' + (ex.sets.length === 1 ? '' : 's');
-    var currentBadgeHtml = isCurrent ? '<span class="ex-current-badge">CURRENT</span>' : '';
+    var currentBadgeHtml = '';
 
     var rowsHtml = ex.sets.map(function(s, setIdx) {
       var isPR = (mode === 'active' && s.isPR);
