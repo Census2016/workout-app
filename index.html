@@ -210,6 +210,7 @@
     .wc-icon-box {
       width: 48px;
       height: 48px;
+      padding: 0;
       border-radius: 12px;
       background: rgba(59, 130, 246, 0.12);
       border: 1px solid rgba(59, 130, 246, 0.25);
@@ -477,6 +478,17 @@
       font-size: 0.88rem;
       color: var(--muted);
       width: 44px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s, transform 0.08s;
+      user-select: none;
+    }
+    .set-cell:hover {
+      background: var(--card-elevated);
+      color: var(--text);
+    }
+    .set-cell:active {
+      transform: scale(0.95);
     }
     .wt-input-wrap {
       position: relative;
@@ -954,7 +966,7 @@
       align-items: center;
       gap: 12px;
     }
-    .ex-hist-date-badge {
+    .ex-hist-date-box {
       width: 44px;
       height: 44px;
       border-radius: 10px;
@@ -967,7 +979,7 @@
       flex-shrink: 0;
       line-height: 1.15;
     }
-    .ex-hist-date-mon {
+    .ex-hist-date-month {
       font-size: 0.68rem;
       font-weight: 700;
       color: var(--muted);
@@ -991,6 +1003,81 @@
       display: flex;
       align-items: center;
       gap: 6px;
+    }
+
+    /* ================= PLATE CALCULATOR MODAL ================= */
+    .plate-controls-row {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+    .plate-target-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .plate-target-wrap input {
+      width: 100%;
+      padding-right: 36px;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .plate-target-unit {
+      position: absolute;
+      right: 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .bar-seg-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .bar-seg-btn {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 7px;
+    }
+    .bar-seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+    .plate-visual-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .plate-summary-pills {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .plate-pill {
+      background: var(--card-elevated);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      text-align: center;
     }
   </style>
 </head>
@@ -1221,6 +1308,42 @@
     </div>
   </div>
 
+  <!-- Plate Calculator Modal -->
+  <div id="plateCalcModal" class="modal-overlay">
+    <div class="modal-box">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px;">
+        <h3 style="margin:0;">Plate Calculator</h3>
+        <button type="button" class="sec sm" id="closePlateCalcBtn">&#10005;</button>
+      </div>
+
+      <div class="plate-controls-row">
+        <div>
+          <label class="field-label" for="plateTargetInput">Target Weight</label>
+          <div class="plate-target-wrap">
+            <input type="number" step="0.5" min="0" id="plateTargetInput" placeholder="135" />
+            <span class="plate-target-unit">lbs</span>
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Barbell Weight</label>
+          <div class="bar-seg-group" id="barWeightSegment">
+            <button type="button" class="bar-seg-btn active" data-bar-wt="45">45 lb</button>
+            <button type="button" class="bar-seg-btn" data-bar-wt="35">35 lb</button>
+            <button type="button" class="bar-seg-btn" data-bar-wt="15">15 lb</button>
+            <button type="button" class="bar-seg-btn" data-bar-wt="0">0 lb</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="plate-visual-box" id="plateVisualContainer"></div>
+
+      <div class="plate-summary-pills">
+        <div class="plate-pill" id="platePerSideText">Per Side: Bar Only</div>
+        <div class="plate-pill" id="plateTotalText">Total: 45 lbs</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Exercise History Modal -->
   <div id="exerciseHistoryModal" class="modal-overlay">
     <div class="modal-box">
@@ -1236,19 +1359,19 @@
         </div>
         <div class="ex-hist-stat-box">
           <div class="ex-hist-stat-lbl">Best Est. 1RM</div>
-          <div class="ex-hist-stat-val" id="exHistBest1RM">-- lbs</div>
+          <div class="ex-hist-stat-val" id="exHistBest1rm">-- lbs</div>
         </div>
         <div class="ex-hist-stat-box">
           <div class="ex-hist-stat-lbl">Total Sessions</div>
-          <div class="ex-hist-stat-val" id="exHistSessionsCount">0</div>
+          <div class="ex-hist-stat-val" id="exHistTotalSessions">0</div>
         </div>
       </div>
 
       <div class="ex-hist-chart-card">
         <div class="ex-hist-tabs" id="exHistMetricTabs">
-          <button type="button" class="ex-hist-tab active" data-ex-metric="1rm">Est. 1RM</button>
-          <button type="button" class="ex-hist-tab" data-ex-metric="max">Max Weight</button>
-          <button type="button" class="ex-hist-tab" data-ex-metric="vol">Volume</button>
+          <button type="button" class="chart-tab active" data-hist-metric="1rm">Est. 1RM</button>
+          <button type="button" class="chart-tab" data-hist-metric="maxwt">Max Weight</button>
+          <button type="button" class="chart-tab" data-hist-metric="volume">Volume</button>
         </div>
         <div id="exHistChartContainer"></div>
       </div>
@@ -1334,6 +1457,7 @@
   </script>
   <script src="./workouts.js"></script>
   <script src="./bodycomp.js"></script>
+  <script src="./platecalc.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(function() {});
