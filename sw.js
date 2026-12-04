@@ -1,9 +1,21 @@
-const CACHE_NAME = 'elevate-tracker-gh-v39';
-const ASSETS = ['./', './index.html', './workouts.js', './bodycomp.js', './manifest.json', './icon.png', './splash.png'];
+const CACHE_NAME = 'elevate-tracker-gh-v40';
+const ASSETS = [
+  './',
+  './index.html',
+  './workouts.js',
+  './bodycomp.js',
+  './manifest.json',
+  './icon.png',
+  './splash.png'
+];
 
 self.addEventListener('install', function(e) {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then(function(cache) { return cache.addAll(ASSETS); }));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(function(cache) {
+      return cache.addAll(ASSETS);
+    })
+  );
 });
 
 self.addEventListener('activate', function(e) {
@@ -12,18 +24,33 @@ self.addEventListener('activate', function(e) {
       return Promise.all(keys.map(function(k) {
         if (k !== CACHE_NAME) return caches.delete(k);
       }));
-    }).then(function() { return self.clients.claim(); })
+    }).then(function() {
+      return self.clients.claim();
+    })
   );
 });
 
 self.addEventListener('fetch', function(e) {
+  if (e.request.method !== 'GET') return;
+
   e.respondWith(
-    fetch(e.request).then(function(res) {
-      var copy = res.clone();
-      caches.open(CACHE_NAME).then(function(cache) { cache.put(e.request, copy); });
-      return res;
-    }).catch(function() {
-      return caches.match(e.request);
-    })
+    fetch(e.request)
+      .then(function(res) {
+        if (res && res.status === 200) {
+          var copy = res.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(e.request, copy);
+          });
+        }
+        return res;
+      })
+      .catch(function() {
+        return caches.match(e.request, { ignoreSearch: true }).then(function(cached) {
+          if (cached) return cached;
+          if (e.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        });
+      })
   );
 });
