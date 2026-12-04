@@ -439,6 +439,17 @@ function updateLiveStatusUI(state) {
   }
 }
 
+function startWorkoutTimer() {
+  clearInterval(timerInterval);
+  timerState = 'running';
+  updateLiveStatusUI('running');
+  timerInterval = setInterval(function() {
+    timerSeconds++;
+    var timerEl = document.getElementById('activeTimer');
+    if (timerEl) timerEl.textContent = formatTime(timerSeconds);
+  }, 1000);
+}
+
 function openActiveWorkout(workoutId, idxFallback) {
   closeAllDropdowns();
   var found = findWorkoutByIdOrIdx(workoutId, idxFallback);
@@ -468,13 +479,12 @@ function openActiveWorkout(workoutId, idxFallback) {
   clearInterval(timerInterval);
   timerInterval = null;
   timerSeconds = 0;
-  timerState = 'stopped';
   document.getElementById('activeTimer').textContent = '00:00:00';
-  updateLiveStatusUI('stopped');
 
   stopRestTimer();
   renderExercises('active');
   showScreen('screen-active');
+  startWorkoutTimer();
 }
 
 function exitActiveWorkout() {
@@ -538,12 +548,7 @@ function handleTimerButton() {
   unlockAudio();
 
   if (timerState === 'stopped' || timerState === 'paused') {
-    timerState = 'running';
-    updateLiveStatusUI('running');
-    timerInterval = setInterval(function() {
-      timerSeconds++;
-      document.getElementById('activeTimer').textContent = formatTime(timerSeconds);
-    }, 1000);
+    startWorkoutTimer();
   } else if (timerState === 'running') {
     timerState = 'paused';
     clearInterval(timerInterval);
