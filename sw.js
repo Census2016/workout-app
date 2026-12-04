@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elevate-tracker-gh-v47';
+const CACHE_NAME = 'elevate-tracker-gh-v48';
 const ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,7 @@ const ASSETS = [
   './workout-ux.js',
   './bodycomp.js',
   './platecalc.js',
+  './library.js',
   './manifest.json',
   './icon.png',
   './splash.png'

@@ -699,11 +699,12 @@
   function exportBackup() {
     var payload = {
       app: 'WorkoutTracker',
-      version: 5,
+      version: 6,
       exportedAt: new Date().toISOString(),
       workouts: JSON.parse(localStorage.getItem('user_workouts') || '[]'),
       prHistory: JSON.parse(localStorage.getItem('user_pr_history') || '{}'),
       exerciseHistory: JSON.parse(localStorage.getItem('user_exercise_history') || '{}'),
+      customExercises: JSON.parse(localStorage.getItem('user_custom_exercises') || '[]'),
       weightLogs: weightLogs,
       navyProfile: savedProfile
     };
@@ -735,6 +736,9 @@
         localStorage.setItem('user_pr_history', JSON.stringify(data.prHistory || {}));
         if (data.exerciseHistory && typeof data.exerciseHistory === 'object') {
           localStorage.setItem('user_exercise_history', JSON.stringify(data.exerciseHistory));
+        }
+        if (Array.isArray(data.customExercises)) {
+          localStorage.setItem('user_custom_exercises', JSON.stringify(data.customExercises));
         }
         weightLogs = Array.isArray(data.weightLogs) ? data.weightLogs : [];
         ensureLogIds();
