@@ -5,6 +5,9 @@
   var searchQuery = '';
   var targetMode = 'active';
   var createFormOpen = false;
+  var swapExIdx = null;
+  var editingExIdx = null;
+  var editingMode = 'active';
 
   var CATEGORIES = ['All', 'Custom', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'];
 
@@ -122,8 +125,8 @@
     var style = document.createElement('style');
     style.id = 'elevateLibraryStyles';
     style.textContent =
-      '#exerciseLibraryModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); backdrop-filter:blur(4px); z-index:95; align-items:center; justify-content:center; padding:14px; }' +
-      '#exerciseLibraryModal.active { display:flex; }' +
+      '#exerciseLibraryModal, #editExerciseNameModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); backdrop-filter:blur(4px); z-index:95; align-items:center; justify-content:center; padding:14px; }' +
+      '#exerciseLibraryModal.active, #editExerciseNameModal.active { display:flex; }' +
       '.lib-box { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:18px; width:100%; max-width:440px; max-height:88vh; display:flex; flex-direction:column; box-shadow:0 20px 50px rgba(0,0,0,0.7); }' +
       '.lib-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }' +
       '.lib-header h3 { font-size:1.18rem; font-weight:800; margin:0; }' +
@@ -149,8 +152,233 @@
       '.lib-tag.custom { background:rgba(16,185,129,0.12); color:var(--green); border-color:rgba(16,185,129,0.35); }' +
       '.lib-add-btn { width:34px; height:34px; padding:0; border-radius:10px; font-size:1.15rem; font-weight:800; flex-shrink:0; }' +
       '.lib-add-btn.added { background:var(--green); color:#052e16; }' +
-      '.lib-del-btn { background:transparent; color:var(--muted); padding:6px 8px; font-size:0.82rem; border-radius:8px; }';
+      '.lib-del-btn { background:transparent; color:var(--muted); padding:6px 8px; font-size:0.82rem; border-radius:8px; }' +
+      '.ex-name-input { cursor:pointer; }' +
+      '.edit-ex-check-row { display:flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--muted); margin-top:4px; cursor:pointer; user-select:none; }' +
+      '.edit-ex-check-row input[type="checkbox"] { width:16px; height:16px; accent-color:var(--accent); cursor:pointer; }';
     document.head.appendChild(style);
+  }
+
+  function ensureEditExerciseModalExists() {
+    if (document.getElementById('editExerciseNameModal')) return;
+    injectStyles();
+
+    var modal = document.createElement('div');
+    modal.id = 'editExerciseNameModal';
+    modal.innerHTML =
+      '<div class="lib-box" role="dialog" aria-modal="true" aria-labelledby="editExModalTitle" style="max-width:410px;">' +
+        '<div class="lib-header">' +
+          '<h3 id="editExModalTitle">Edit Exercise</h3>' +
+          '<button type="button" class="sec sm" id="editExCloseBtn" aria-label="Close">&#10005;</button>' +
+        '</div>' +
+        '<div style="margin-bottom:10px;">' +
+          '<label class="field-label" for="editExNameInput">Exercise Name</label>' +
+          '<input type="text" id="editExNameInput" placeholder="Exercise Name" style="width:100%; font-weight:700;" />' +
+        '</div>' +
+        '<div class="lib-create-grid">' +
+          '<div>' +
+            '<label class="field-label" for="editExCatSelect">Muscle Group</label>' +
+            '<select id="editExCatSelect" style="width:100%;">' +
+              '<option value="Custom">Custom</option>' +
+              '<option value="Chest">Chest</option>' +
+              '<option value="Back">Back</option>' +
+              '<option value="Legs">Legs</option>' +
+              '<option value="Shoulders">Shoulders</option>' +
+              '<option value="Arms">Arms</option>' +
+              '<option value="Core">Core</option>' +
+            '</select>' +
+          '</div>' +
+          '<div>' +
+            '<label class="field-label" for="editExRestSelect">Default Rest</label>' +
+            '<select id="editExRestSelect" style="width:100%;">' +
+              '<option value="15">15s</option>' +
+              '<option value="30">30s</option>' +
+              '<option value="45">45s</option>' +
+              '<option value="60">60s</option>' +
+              '<option value="90">90s</option>' +
+              '<option value="120">2m</option>' +
+              '<option value="150">2m 30s</option>' +
+              '<option value="180">3m</option>' +
+              '<option value="240">4m</option>' +
+              '<option value="300">5m</option>' +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+        '<label class="edit-ex-check-row" id="editExMigrateWrap">' +
+          '<input type="checkbox" id="editExMigrateCheck" checked />' +
+          '<span>Sync PR &amp; session history to updated name</span>' +
+        '</label>' +
+        '<div style="margin-top:12px;">' +
+          '<button type="button" class="sec" id="editExSwapBtn" style="width:100%;">Swap from Exercise Library</button>' +
+        '</div>' +
+        '<div class="modal-actions">' +
+          '<button type="button" class="sec" id="editExCancelBtn">Cancel</button>' +
+          '<button type="button" class="green" id="editExSaveBtn">Save</button>' +
+        '</div>' +
+      '</div>';
+
+    document.body.appendChild(modal);
+
+    document.getElementById('editExCloseBtn').addEventListener('click', closeEditExerciseModal);
+    document.getElementById('editExCancelBtn').addEventListener('click', closeEditExerciseModal);
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeEditExerciseModal();
+    });
+
+    document.getElementById('editExNameInput').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        saveEditedExerciseDetails();
+      }
+    });
+
+    document.getElementById('editExSaveBtn').addEventListener('click', saveEditedExerciseDetails);
+
+    document.getElementById('editExSwapBtn').addEventListener('click', function() {
+      var idx = editingExIdx;
+      var mode = editingMode;
+      closeEditExerciseModal();
+      openLibraryModal(mode, idx);
+    });
+  }
+
+  function openEditExerciseModal(exIdx, mode) {
+    if (typeof draftWorkout === 'undefined' || !draftWorkout || !draftWorkout.exercises[exIdx]) return;
+    ensureEditExerciseModalExists();
+
+    editingExIdx = exIdx;
+    editingMode = mode || 'active';
+    var ex = draftWorkout.exercises[exIdx];
+    var currentName = (ex.name || '').trim();
+    var key = normalizeKey(currentName);
+
+    var libMatch = getCombinedLibraryItems().find(function(item) {
+      return normalizeKey(item.name) === key;
+    });
+
+    var nameInput = document.getElementById('editExNameInput');
+    var catSelect = document.getElementById('editExCatSelect');
+    var restSelect = document.getElementById('editExRestSelect');
+    var migrateWrap = document.getElementById('editExMigrateWrap');
+    var migrateCheck = document.getElementById('editExMigrateCheck');
+
+    nameInput.value = currentName;
+    catSelect.value = libMatch ? libMatch.category : (currentName ? guessCategory(currentName) : 'Custom');
+    restSelect.value = String(ex.restSec || (libMatch ? libMatch.defaultRest : 60));
+
+    if (migrateWrap && migrateCheck) {
+      migrateWrap.style.display = currentName ? 'flex' : 'none';
+      migrateCheck.checked = true;
+    }
+
+    var modal = document.getElementById('editExerciseNameModal');
+    modal.classList.add('active');
+    setTimeout(function() {
+      nameInput.focus();
+      nameInput.select();
+    }, 30);
+  }
+
+  function closeEditExerciseModal() {
+    editingExIdx = null;
+    var modal = document.getElementById('editExerciseNameModal');
+    if (modal) modal.classList.remove('active');
+  }
+
+  function migrateHistoryKeys(oldKey, newKey) {
+    if (!oldKey || !newKey || oldKey === newKey) return;
+
+    // Migrate PR history if target key doesn't already exist
+    var storedPRs = JSON.parse(localStorage.getItem('user_pr_history') || '{}');
+    if (storedPRs[oldKey] && !storedPRs[newKey]) {
+      storedPRs[newKey] = storedPRs[oldKey];
+      delete storedPRs[oldKey];
+      localStorage.setItem('user_pr_history', JSON.stringify(storedPRs));
+      if (typeof prHistory !== 'undefined') {
+        prHistory = storedPRs;
+      }
+      if (typeof baselinePRsForSession !== 'undefined' && baselinePRsForSession[oldKey]) {
+        baselinePRsForSession[newKey] = baselinePRsForSession[oldKey];
+        delete baselinePRsForSession[oldKey];
+      }
+    }
+
+    // Migrate past exercise sessions if target key doesn't already exist
+    var storedSessions = JSON.parse(localStorage.getItem('user_exercise_history') || '{}');
+    if (Array.isArray(storedSessions[oldKey]) && !storedSessions[newKey]) {
+      storedSessions[newKey] = storedSessions[oldKey];
+      delete storedSessions[oldKey];
+      localStorage.setItem('user_exercise_history', JSON.stringify(storedSessions));
+      if (typeof exerciseSessionHistory !== 'undefined') {
+        exerciseSessionHistory = storedSessions;
+      }
+    }
+  }
+
+  function saveEditedExerciseDetails() {
+    if (editingExIdx === null || typeof draftWorkout === 'undefined' || !draftWorkout || !draftWorkout.exercises[editingExIdx]) {
+      closeEditExerciseModal();
+      return;
+    }
+
+    var nameInput = document.getElementById('editExNameInput');
+    var catSelect = document.getElementById('editExCatSelect');
+    var restSelect = document.getElementById('editExRestSelect');
+    var migrateCheck = document.getElementById('editExMigrateCheck');
+
+    var newName = nameInput.value.trim();
+    if (!newName) {
+      alert('Please enter an exercise name.');
+      return;
+    }
+
+    var ex = draftWorkout.exercises[editingExIdx];
+    var oldName = (ex.name || '').trim();
+    var oldKey = normalizeKey(oldName);
+    var newKey = normalizeKey(newName);
+    var newCat = catSelect.value || 'Custom';
+    var newRest = parseInt(restSelect.value, 10) || 60;
+
+    ex.name = newName;
+    ex.restSec = newRest;
+
+    // Update or add in Custom Exercise Library
+    customExercises = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || '[]');
+    var oldCustIdx = oldKey ? customExercises.findIndex(function(c) { return normalizeKey(c.name) === oldKey; }) : -1;
+    var newCustIdx = customExercises.findIndex(function(c) { return normalizeKey(c.name) === newKey; });
+
+    if (newCustIdx !== -1) {
+      customExercises[newCustIdx].name = newName;
+      customExercises[newCustIdx].category = newCat;
+      customExercises[newCustIdx].defaultRest = newRest;
+      if (oldCustIdx !== -1 && oldCustIdx !== newCustIdx) {
+        customExercises.splice(oldCustIdx, 1);
+      }
+    } else if (oldCustIdx !== -1) {
+      customExercises[oldCustIdx].name = newName;
+      customExercises[oldCustIdx].category = newCat;
+      customExercises[oldCustIdx].defaultRest = newRest;
+    } else {
+      customExercises.unshift({
+        id: 'cust-' + Date.now(),
+        name: newName,
+        category: newCat,
+        defaultRest: newRest,
+        isCustom: true
+      });
+    }
+    saveCustomExercises();
+
+    if (migrateCheck && migrateCheck.checked && oldKey && newKey && oldKey !== newKey) {
+      migrateHistoryKeys(oldKey, newKey);
+    }
+
+    var modeToRender = editingMode;
+    closeEditExerciseModal();
+
+    if (typeof renderExercises === 'function') {
+      renderExercises(modeToRender);
+    }
   }
 
   function ensureModalExists() {
@@ -232,7 +460,7 @@
     document.getElementById('libSaveCustomBtn').addEventListener('click', handleCreateCustomExercise);
 
     document.getElementById('libAddBlankBtn').addEventListener('click', function() {
-      addExerciseToDraft('', 60);
+      applyExerciseSelection('', 60);
       closeLibraryModal();
     });
   }
@@ -316,12 +544,26 @@
     return [{ lbs: '', reps: '', prevLbs: '', prevReps: '', done: false, isPR: false }];
   }
 
-  function addExerciseToDraft(name, defaultRest) {
+  function applyExerciseSelection(name, defaultRest) {
     if (typeof draftWorkout === 'undefined' || !draftWorkout) return;
+    var restVal = parseInt(defaultRest, 10) || 60;
+
+    if (typeof swapExIdx === 'number' && draftWorkout.exercises[swapExIdx]) {
+      var targetEx = draftWorkout.exercises[swapExIdx];
+      targetEx.name = name;
+      targetEx.restSec = restVal;
+      swapExIdx = null;
+      if (typeof renderExercises === 'function') {
+        renderExercises(targetMode);
+      }
+      closeLibraryModal();
+      return;
+    }
+
     var sets = name ? getLastLoggedSetsForExercise(name) : [{ lbs: '', reps: '', done: false, isPR: false }];
     draftWorkout.exercises.push({
       name: name,
-      restSec: parseInt(defaultRest, 10) || 60,
+      restSec: restVal,
       note: '',
       noteOpen: false,
       sets: sets
@@ -359,7 +601,7 @@
     }
     saveCustomExercises();
 
-    addExerciseToDraft(entry.name, entry.defaultRest);
+    applyExerciseSelection(entry.name, entry.defaultRest);
     nameEl.value = '';
     createFormOpen = false;
     document.getElementById('libCreateForm').classList.remove('open');
@@ -424,18 +666,24 @@
         var idx = parseInt(row.getAttribute('data-lib-idx'), 10);
         var chosen = items[idx];
         if (!chosen) return;
-        addExerciseToDraft(chosen.name, chosen.defaultRest);
+        applyExerciseSelection(chosen.name, chosen.defaultRest);
         renderLibraryList();
       });
     });
   }
 
-  function openLibraryModal(mode) {
+  function openLibraryModal(mode, replaceIdx) {
     syncExistingWorkoutsIntoCustom();
     ensureModalExists();
     targetMode = mode || 'active';
+    swapExIdx = (typeof replaceIdx === 'number' && !isNaN(replaceIdx)) ? replaceIdx : null;
     searchQuery = '';
     createFormOpen = false;
+
+    var titleEl = document.getElementById('libModalTitle');
+    if (titleEl) {
+      titleEl.textContent = swapExIdx !== null ? 'Swap Exercise' : 'Exercise Library';
+    }
 
     var searchInput = document.getElementById('libSearchInput');
     if (searchInput) searchInput.value = '';
@@ -450,6 +698,7 @@
   }
 
   function closeLibraryModal() {
+    swapExIdx = null;
     var modal = document.getElementById('exerciseLibraryModal');
     if (modal) modal.classList.remove('active');
   }
@@ -460,7 +709,7 @@
       var cloneT = templateAddBtn.cloneNode(true);
       templateAddBtn.parentNode.replaceChild(cloneT, templateAddBtn);
       cloneT.addEventListener('click', function() {
-        openLibraryModal('template');
+        openLibraryModal('template', null);
       });
     }
 
@@ -469,14 +718,32 @@
       var cloneA = activeAddBtn.cloneNode(true);
       activeAddBtn.parentNode.replaceChild(cloneA, activeAddBtn);
       cloneA.addEventListener('click', function() {
-        openLibraryModal('active');
+        openLibraryModal('active', null);
       });
     }
+  }
+
+  function interceptExerciseNameTap() {
+    document.addEventListener('click', function(e) {
+      var nameInput = e.target.closest('.ex-name-input[data-field="ex-name"]');
+      if (!nameInput) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+      nameInput.blur();
+
+      var exIdx = parseInt(nameInput.getAttribute('data-ex'), 10);
+      var mode = nameInput.getAttribute('data-mode') || 'active';
+      if (!isNaN(exIdx)) {
+        openEditExerciseModal(exIdx, mode);
+      }
+    }, true);
   }
 
   function initExerciseLibrary() {
     syncExistingWorkoutsIntoCustom();
     interceptAddExerciseButtons();
+    interceptExerciseNameTap();
   }
 
   if (document.readyState === 'loading') {
