@@ -937,8 +937,8 @@ function renderExercises(mode) {
 
       return '<tr' + rowClass + ' id="setrow-' + exIdx + '-' + setIdx + '">' +
         '<td class="set-cell">' + setCellContent + '</td>' +
-        '<td><div class="wt-input-wrap"><input type="number" inputmode="decimal" placeholder="0" value="' + escapeHtml(s.lbs) + '" data-field="lbs" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" /></div></td>' +
-        '<td><input type="number" inputmode="numeric" placeholder="0" value="' + escapeHtml(s.reps) + '" data-field="reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" /></td>' +
+        '<td><div class="wt-input-wrap"><input type="number" inputmode="decimal" enterkeyhint="done" placeholder="0" value="' + escapeHtml(s.lbs) + '" data-field="lbs" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" /></div></td>' +
+        '<td><input type="number" inputmode="numeric" enterkeyhint="done" placeholder="0" value="' + escapeHtml(s.reps) + '" data-field="reps" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" /></td>' +
         '<td><button type="button" class="orm-pill-btn" id="orm-' + exIdx + '-' + setIdx + '" data-action="calc" data-ex="' + exIdx + '" data-set="' + setIdx + '" data-mode="' + mode + '" title="View 1RM Percentages">' + oneRmText + '</button></td>' +
         doneCell +
       '</tr>';
@@ -1258,6 +1258,62 @@ document.addEventListener('change', function(e) {
   if (field === 'rest-sec') {
     var exIdx = parseInt(e.target.getAttribute('data-ex'), 10);
     draftWorkout.exercises[exIdx].restSec = parseInt(e.target.value, 10) || 60;
+  }
+});
+
+// ==================== WEIGHT & REPS INPUT UX ====================
+function selectAllNumericInput(el) {
+  if (!el) return;
+  try {
+    el.select();
+  } catch (err) {}
+  try {
+    if (typeof el.setSelectionRange === 'function') {
+      el.setSelectionRange(0, String(el.value || '').length);
+    }
+  } catch (err) {}
+}
+
+document.addEventListener('focusin', function(e) {
+  var field = e.target && e.target.getAttribute ? e.target.getAttribute('data-field') : null;
+  if (field === 'lbs' || field === 'reps') {
+    var inputEl = e.target;
+    selectAllNumericInput(inputEl);
+    setTimeout(function() {
+      if (document.activeElement === inputEl) {
+        selectAllNumericInput(inputEl);
+      }
+    }, 10);
+  }
+});
+
+document.addEventListener('mouseup', function(e) {
+  var field = e.target && e.target.getAttribute ? e.target.getAttribute('data-field') : null;
+  if (field === 'lbs' || field === 'reps') {
+    var inputEl = e.target;
+    if (document.activeElement === inputEl && inputEl.selectionStart === inputEl.selectionEnd) {
+      selectAllNumericInput(inputEl);
+    }
+  }
+});
+
+document.addEventListener('keydown', function(e) {
+  var field = e.target && e.target.getAttribute ? e.target.getAttribute('data-field') : null;
+  if (field === 'lbs' || field === 'reps') {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      e.target.blur();
+    }
+  }
+});
+
+document.addEventListener('keyup', function(e) {
+  var field = e.target && e.target.getAttribute ? e.target.getAttribute('data-field') : null;
+  if (field === 'lbs' || field === 'reps') {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      e.target.blur();
+    }
   }
 });
 
