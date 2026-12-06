@@ -696,6 +696,15 @@
     renderWeightScreen();
   }
 
+  function encodeUtf8ToBase64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+  }
+
   function exportBackup() {
     var payload = {
       app: 'WorkoutTracker',
@@ -705,20 +714,33 @@
       prHistory: JSON.parse(localStorage.getItem('user_pr_history') || '{}'),
       exerciseHistory: JSON.parse(localStorage.getItem('user_exercise_history') || '{}'),
       customExercises: JSON.parse(localStorage.getItem('user_custom_exercises') || '[]'),
-      weightLogs: weightLogs,
-      navyProfile: savedProfile
+      weightLogs: JSON.parse(localStorage.getItem('user_weight_logs') || '[]'),
+      navyProfile: JSON.parse(localStorage.getItem('user_navy_profile') || '{"sex":"male","height":"","neck":"","waist":"","hip":""}')
     };
     var jsonStr = JSON.stringify(payload, null, 2);
+    var dateStamp = new Date().toISOString().slice(0, 10);
+    var fileName = 'workout-backup-' + dateStamp + '.json';
+
+    // Direct native bridge for Android WebView APK (bypasses async blob revocation)
+    if (window.AndroidDownloader && typeof window.AndroidDownloader.saveBase64 === 'function') {
+      try {
+        var dataUrl = 'data:application/json;base64,' + encodeUtf8ToBase64(jsonStr);
+        window.AndroidDownloader.saveBase64(dataUrl, fileName, 'application/json');
+        return;
+      } catch (e) {}
+    }
+
     var blob = new Blob([jsonStr], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
-    var dateStamp = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = 'workout-backup-' + dateStamp + '.json';
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    setTimeout(function() {
+      URL.revokeObjectURL(url);
+    }, 10000);
   }
 
   function handleImportFile(event) {
@@ -927,6 +949,7 @@
     var importBtn = document.getElementById('importBackupBtn');
     var importInput = document.getElementById('importFileInput');
     if (importBtn && importInput) {
+      importInput.setAttribute('accept', 'application/json,.json,*/*');
       importBtn.addEventListener('click', function() { importInput.click(); });
       importInput.addEventListener('change', handleImportFile);
     }
