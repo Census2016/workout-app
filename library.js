@@ -144,6 +144,8 @@
       '.lib-list { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px; }' +
       '.lib-item { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:11px 12px; display:flex; align-items:center; gap:11px; cursor:pointer; transition:border-color 0.15s, background 0.15s; }' +
       '.lib-item:hover { border-color:var(--accent); background:var(--card-elevated); }' +
+      '.lib-item.is-added { border-color:rgba(16,185,129,0.35); cursor:default; }' +
+      '.lib-item.is-added:hover { border-color:rgba(16,185,129,0.35); background:var(--surface); }' +
       '.lib-item-icon { width:36px; height:36px; border-radius:10px; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.25); color:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0; }' +
       '.lib-item-main { flex:1; min-width:0; }' +
       '.lib-item-title { font-size:0.94rem; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }' +
@@ -151,7 +153,7 @@
       '.lib-tag { font-size:0.68rem; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--card-elevated); color:var(--muted); border:1px solid var(--border); }' +
       '.lib-tag.custom { background:rgba(16,185,129,0.12); color:var(--green); border-color:rgba(16,185,129,0.35); }' +
       '.lib-add-btn { width:34px; height:34px; padding:0; border-radius:10px; font-size:1.15rem; font-weight:800; flex-shrink:0; }' +
-      '.lib-add-btn.added { background:var(--green); color:#052e16; }' +
+      '.lib-add-btn.added { background:var(--green); color:#052e16; pointer-events:none; }' +
       '.lib-del-btn { background:transparent; color:var(--muted); padding:6px 8px; font-size:0.82rem; border-radius:8px; }' +
       '.ex-name-input { cursor:pointer; }' +
       '#editExerciseModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); backdrop-filter:blur(4px); z-index:98; align-items:flex-start; justify-content:center; padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px 16px; overflow-y:auto; }' +
@@ -176,7 +178,7 @@
         '<div class="lib-box" role="dialog" aria-modal="true" aria-labelledby="libModalTitle">' +
           '<div class="lib-header">' +
             '<h3 id="libModalTitle">Exercise Library</h3>' +
-            '<button type="button" class="sec sm" id="libCloseBtn" aria-label="Close">&#10005;</button>' +
+            '<button type="button" class="green sm" id="libCloseBtn">Done</button>' +
           '</div>' +
           '<div class="lib-search-wrap">' +
             '<span class="lib-search-icon">&#128269;</span>' +
@@ -540,6 +542,7 @@
       }
       swapTargetExIdx = null;
     } else {
+      if (name && isAlreadyInCurrentDraft(name)) return;
       var sets = name ? getLastLoggedSetsForExercise(name) : [{ lbs: '', reps: '', done: false, isPR: false }];
       draftWorkout.exercises.push({
         name: name,
@@ -620,14 +623,14 @@
         ? '<button type="button" class="lib-del-btn" data-lib-del="' + escapeHtml(item.id) + '" title="Delete from Custom Library">&#10005;</button>'
         : '';
 
-      return '<div class="lib-item" data-lib-idx="' + idx + '">' +
+      return '<div class="lib-item' + (inWorkout ? ' is-added' : '') + '" data-lib-idx="' + idx + '">' +
         '<div class="lib-item-icon">' + dumbbellSvg + '</div>' +
         '<div class="lib-item-main">' +
           '<div class="lib-item-title">' + escapeHtml(item.name) + '</div>' +
           '<div class="lib-item-meta">' + customBadge + catBadge + '</div>' +
         '</div>' +
         delBtn +
-        '<button type="button" class="lib-add-btn' + (inWorkout ? ' added' : '') + '" data-lib-add="' + idx + '">' +
+        '<button type="button" class="lib-add-btn' + (inWorkout ? ' added' : '') + '" data-lib-add="' + idx + '"' + (inWorkout ? ' disabled' : '') + '>' +
           (inWorkout ? '&#10003;' : '+') +
         '</button>' +
       '</div>';
@@ -649,6 +652,8 @@
         var chosen = items[idx];
         if (!chosen) return;
         var wasSwapping = swapTargetExIdx !== null;
+        if (!wasSwapping && isAlreadyInCurrentDraft(chosen.name)) return;
+
         applySelectedExercise(chosen.name, chosen.defaultRest);
         if (wasSwapping) {
           closeLibraryModal();
