@@ -8,7 +8,7 @@
   var swapTargetExIdx = null;
   var editingExIdx = null;
   var editingExMode = 'active';
-  var addedInThisOpen = {};
+  var addedInCurrentVisit = {};
 
   var CATEGORIES = ['All', 'Custom', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Core'];
 
@@ -58,6 +58,14 @@
     return String(name || '').trim().toLowerCase();
   }
 
+  function isBuiltinName(name) {
+    var key = normalizeKey(name);
+    if (!key) return false;
+    return BUILTIN_EXERCISES.some(function(b) {
+      return normalizeKey(b.name) === key;
+    });
+  }
+
   function guessCategory(name) {
     var n = normalizeKey(name);
     if (/bench|chest|pec|fly|push-?up|dip/.test(n)) return 'Chest';
@@ -75,18 +83,28 @@
 
   function syncExistingWorkoutsIntoCustom() {
     customExercises = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || '[]');
+    var changed = false;
+
+    // Clean out any built-in exercises that previously got auto-tagged as custom
+    var filtered = customExercises.filter(function(item) {
+      return item && item.name && !isBuiltinName(item.name);
+    });
+    if (filtered.length !== customExercises.length) {
+      customExercises = filtered;
+      changed = true;
+    }
+
     var existingMap = {};
     customExercises.forEach(function(item) {
       existingMap[normalizeKey(item.name)] = true;
     });
 
-    var added = false;
     var savedWorkouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
     savedWorkouts.forEach(function(w) {
       (w.exercises || []).forEach(function(ex) {
         var rawName = String(ex.name || '').trim();
         var key = normalizeKey(rawName);
-        if (rawName && !existingMap[key]) {
+        if (rawName && !isBuiltinName(rawName) && !existingMap[key]) {
           existingMap[key] = true;
           customExercises.push({
             id: 'cust-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -95,14 +113,14 @@
             defaultRest: parseInt(ex.restSec, 10) || 60,
             isCustom: true
           });
-          added = true;
+          changed = true;
         }
       });
     });
 
     var savedHistory = JSON.parse(localStorage.getItem('user_exercise_history') || '{}');
     Object.keys(savedHistory).forEach(function(key) {
-      if (key && !existingMap[key]) {
+      if (key && !isBuiltinName(key) && !existingMap[key]) {
         var display = key.replace(/\b\w/g, function(ch) { return ch.toUpperCase(); });
         existingMap[key] = true;
         customExercises.push({
@@ -112,11 +130,11 @@
           defaultRest: 60,
           isCustom: true
         });
-        added = true;
+        changed = true;
       }
     });
 
-    if (added) {
+    if (changed) {
       saveCustomExercises();
     }
   }
@@ -145,7 +163,8 @@
       '.lib-list { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-right:2px; }' +
       '.lib-item { background:var(--surface); border:1px solid var(--border); border-radius:13px; padding:11px 12px; display:flex; align-items:center; gap:11px; cursor:pointer; transition:border-color 0.15s, background 0.15s; }' +
       '.lib-item:hover { border-color:var(--accent); background:var(--card-elevated); }' +
-      '.lib-item.is-added { border-color:rgba(16,185,129,0.45); }' +
+      '.lib-item.is-added-visit { cursor:default; }' +
+      '.lib-item.is-added-visit:hover { border-color:var(--border); background:var(--surface); }' +
       '.lib-item-icon { width:36px; height:36px; border-radius:10px; background:rgba(59,130,246,0.12); border:1px solid rgba(59,130,246,0.25); color:var(--accent); display:flex; align-items:center; justify-content:center; flex-shrink:0; }' +
       '.lib-item-main { flex:1; min-width:0; }' +
       '.lib-item-title { font-size:0.94rem; font-weight:700; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }' +
@@ -153,7 +172,7 @@
       '.lib-tag { font-size:0.68rem; font-weight:700; padding:2px 7px; border-radius:6px; background:var(--card-elevated); color:var(--muted); border:1px solid var(--border); }' +
       '.lib-tag.custom { background:rgba(16,185,129,0.12); color:var(--green); border-color:rgba(16,185,129,0.35); }' +
       '.lib-add-btn { width:34px; height:34px; padding:0; border-radius:10px; font-size:1.15rem; font-weight:800; flex-shrink:0; }' +
-      '.lib-add-btn.added { background:var(--green); color:#052e16; }' +
+      '.lib-add-btn.added { background:var(--green); color:#052e16; pointer-events:none; }' +
       '.lib-del-btn { background:transparent; color:var(--muted); padding:6px 8px; font-size:0.82rem; border-radius:8px; }' +
       '.ex-name-input { cursor:pointer; }' +
       '#editExerciseModal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); backdrop-filter:blur(4px); z-index:98; align-items:flex-start; justify-content:center; padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px 16px; overflow-y:auto; }' +
@@ -379,25 +398,34 @@
     var newKey = normalizeKey(newName);
     if (!newKey) return;
 
+    var nameChanged = oldKey !== newKey;
     var existingIdx = customExercises.findIndex(function(c) {
-      return normalizeKey(c.name) === oldKey || normalizeKey(c.name) === newKey;
+      return (oldKey && normalizeKey(c.name) === oldKey) || normalizeKey(c.name) === newKey;
     });
 
-    if (existingIdx !== -1) {
-      customExercises[existingIdx].name = newName;
-      customExercises[existingIdx].category = newCategory || customExercises[existingIdx].category || 'Custom';
-      customExercises[existingIdx].defaultRest = newRest || customExercises[existingIdx].defaultRest || 60;
-      customExercises[existingIdx].isCustom = true;
-    } else {
-      customExercises.unshift({
-        id: 'cust-' + Date.now(),
-        name: newName,
-        category: newCategory || 'Custom',
-        defaultRest: newRest || 60,
-        isCustom: true
-      });
+    if (isBuiltinName(newName)) {
+      // If renamed to a built-in exercise name, remove any old custom entry rather than tagging built-in as custom
+      if (existingIdx !== -1) {
+        customExercises.splice(existingIdx, 1);
+        saveCustomExercises();
+      }
+    } else if (nameChanged || existingIdx !== -1) {
+      if (existingIdx !== -1) {
+        customExercises[existingIdx].name = newName;
+        customExercises[existingIdx].category = newCategory || customExercises[existingIdx].category || 'Custom';
+        customExercises[existingIdx].defaultRest = newRest || customExercises[existingIdx].defaultRest || 60;
+        customExercises[existingIdx].isCustom = true;
+      } else {
+        customExercises.unshift({
+          id: 'cust-' + Date.now(),
+          name: newName,
+          category: newCategory || 'Custom',
+          defaultRest: newRest || 60,
+          isCustom: true
+        });
+      }
+      saveCustomExercises();
     }
-    saveCustomExercises();
 
     if (shouldMigrateHistory && oldKey && oldKey !== newKey) {
       if (typeof prHistory !== 'undefined' && prHistory[oldKey] && !prHistory[newKey]) {
@@ -473,7 +501,7 @@
 
     customExercises.forEach(function(c) {
       var key = normalizeKey(c.name);
-      if (!key || seen[key]) return;
+      if (!key || seen[key] || isBuiltinName(c.name)) return;
       seen[key] = true;
       combined.push({
         id: c.id,
@@ -561,23 +589,27 @@
     }
 
     var key = normalizeKey(rawName);
-    var existingIdx = customExercises.findIndex(function(c) { return normalizeKey(c.name) === key; });
-    var entry = {
-      id: existingIdx !== -1 ? customExercises[existingIdx].id : ('cust-' + Date.now()),
-      name: rawName,
-      category: catEl.value || 'Custom',
-      defaultRest: parseInt(restEl.value, 10) || 60,
-      isCustom: true
-    };
+    var defaultRest = parseInt(restEl.value, 10) || 60;
 
-    if (existingIdx !== -1) {
-      customExercises[existingIdx] = entry;
-    } else {
-      customExercises.unshift(entry);
+    if (!isBuiltinName(rawName)) {
+      var existingIdx = customExercises.findIndex(function(c) { return normalizeKey(c.name) === key; });
+      var entry = {
+        id: existingIdx !== -1 ? customExercises[existingIdx].id : ('cust-' + Date.now()),
+        name: rawName,
+        category: catEl.value || 'Custom',
+        defaultRest: defaultRest,
+        isCustom: true
+      };
+
+      if (existingIdx !== -1) {
+        customExercises[existingIdx] = entry;
+      } else {
+        customExercises.unshift(entry);
+      }
+      saveCustomExercises();
     }
-    saveCustomExercises();
 
-    applySelectedExercise(entry.name, entry.defaultRest);
+    applySelectedExercise(rawName, defaultRest);
     nameEl.value = '';
     createFormOpen = false;
     document.getElementById('libCreateForm').classList.remove('open');
@@ -608,22 +640,22 @@
 
     listEl.innerHTML = items.map(function(item, idx) {
       var key = normalizeKey(item.name);
-      var wasAddedThisSession = Boolean(addedInThisOpen[key]);
+      var addedThisVisit = Boolean(addedInCurrentVisit[key]);
       var customBadge = item.isCustom ? '<span class="lib-tag custom">Custom</span>' : '';
       var catBadge = item.category !== 'Custom' ? '<span class="lib-tag">' + escapeHtml(item.category) + '</span>' : '';
       var delBtn = item.isCustom
         ? '<button type="button" class="lib-del-btn" data-lib-del="' + escapeHtml(item.id) + '" title="Delete from Custom Library">&#10005;</button>'
         : '';
 
-      return '<div class="lib-item' + (wasAddedThisSession ? ' is-added' : '') + '" data-lib-idx="' + idx + '">' +
+      return '<div class="lib-item' + (addedThisVisit ? ' is-added-visit' : '') + '" data-lib-idx="' + idx + '">' +
         '<div class="lib-item-icon">' + dumbbellSvg + '</div>' +
         '<div class="lib-item-main">' +
           '<div class="lib-item-title">' + escapeHtml(item.name) + '</div>' +
           '<div class="lib-item-meta">' + customBadge + catBadge + '</div>' +
         '</div>' +
         delBtn +
-        '<button type="button" class="lib-add-btn' + (wasAddedThisSession ? ' added' : '') + '" data-lib-add="' + idx + '"' + (wasAddedThisSession ? ' disabled' : '') + '>' +
-          (wasAddedThisSession ? '&#10003;' : '+') +
+        '<button type="button" class="lib-add-btn' + (addedThisVisit ? ' added' : '') + '" data-lib-add="' + idx + '"' + (addedThisVisit ? ' disabled' : '') + '>' +
+          (addedThisVisit ? '&#10003;' : '+') +
         '</button>' +
       '</div>';
     }).join('');
@@ -643,15 +675,16 @@
         var idx = parseInt(row.getAttribute('data-lib-idx'), 10);
         var chosen = items[idx];
         if (!chosen) return;
+
         var key = normalizeKey(chosen.name);
-        if (addedInThisOpen[key]) return;
+        if (addedInCurrentVisit[key]) return;
 
         var wasSwapping = swapTargetExIdx !== null;
-        addedInThisOpen[key] = true;
         applySelectedExercise(chosen.name, chosen.defaultRest);
         if (wasSwapping) {
           closeLibraryModal();
         } else {
+          addedInCurrentVisit[key] = true;
           renderLibraryList();
         }
       });
@@ -665,7 +698,7 @@
     swapTargetExIdx = (typeof replaceExIdx === 'number' && !isNaN(replaceExIdx)) ? replaceExIdx : null;
     searchQuery = '';
     createFormOpen = false;
-    addedInThisOpen = {};
+    addedInCurrentVisit = {};
 
     var titleEl = document.getElementById('libModalTitle');
     if (titleEl) {
@@ -686,7 +719,7 @@
 
   function closeLibraryModal() {
     swapTargetExIdx = null;
-    addedInThisOpen = {};
+    addedInCurrentVisit = {};
     var modal = document.getElementById('exerciseLibraryModal');
     if (modal) modal.classList.remove('active');
   }
