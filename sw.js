@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elevate-tracker-gh-v51';
+const CACHE_NAME = 'elevate-tracker-cache';
 const ASSETS = [
   './',
   './index.html',
@@ -17,7 +17,17 @@ self.addEventListener('install', function(e) {
   self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then(function(cache) {
-      return cache.addAll(ASSETS);
+      return Promise.all(ASSETS.map(function(url) {
+        return fetch(url, { cache: 'no-store' })
+          .then(function(res) {
+            if (res && res.status === 200) {
+              return cache.put(url, res);
+            }
+          })
+          .catch(function() {
+            return cache.add(url).catch(function() {});
+          });
+      }));
     })
   );
 });
@@ -38,7 +48,7 @@ self.addEventListener('fetch', function(e) {
   if (e.request.method !== 'GET') return;
 
   e.respondWith(
-    fetch(e.request)
+    fetch(e.request, { cache: 'no-store' })
       .then(function(res) {
         if (res && res.status === 200) {
           var copy = res.clone();
