@@ -70,7 +70,6 @@
       '.dcc-val { font-size: 1.5rem; font-weight: 900; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }' +
       '.dcc-unit { font-size: 0.75rem; font-weight: 700; color: #60a5fa; }' +
 
-      /* Maintenance Modal */
       '#calorieSettingsModal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); backdrop-filter: blur(4px); z-index: 96; align-items: center; justify-content: center; padding: 16px; }' +
       '#calorieSettingsModal.active { display: flex; }' +
       '.csm-box { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72); }' +
@@ -285,7 +284,6 @@
       var rawVal = burnInput.value.trim();
       var parsed = parseFloat(rawVal);
 
-      // Revert to weight-scaled preset suggestion if left empty or invalid
       var customVal = (rawVal !== '' && !isNaN(parsed) && parsed > 0)
         ? Math.round(parsed * 10) / 10
         : null;
