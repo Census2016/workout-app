@@ -5,6 +5,7 @@ const ASSETS = [
   './workouts.js',
   './workout-ux.js',
   './bodycomp.js',
+  './calories.js',
   './platecalc.js',
   './library.js',
   './active-pill.js',
