@@ -7,25 +7,28 @@
     style.id = 'elevateCalorieStyles';
     style.textContent =
       '#dailyCalorieCard {' +
+        'width: 100%;' +
+        'box-sizing: border-box;' +
+        'grid-column: 1 / -1;' +
         'background: var(--card);' +
         'border: 1px solid var(--border);' +
         'border-radius: 16px;' +
-        'padding: 14px 16px;' +
+        'padding: 15px 18px;' +
         'margin: 12px 0;' +
         'display: flex;' +
         'align-items: center;' +
         'justify-content: space-between;' +
         'gap: 12px;' +
       '}' +
-      '.dcc-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }' +
-      '.dcc-title-row { display: flex; align-items: center; gap: 6px; }' +
+      '.dcc-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }' +
+      '.dcc-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }' +
       '.dcc-label { font-size: 0.78rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }' +
-      '.dcc-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }' +
+      '.dcc-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }' +
       '.dcc-badge.rest { background: rgba(148, 163, 184, 0.12); color: var(--muted); border-color: var(--border); }' +
-      '.dcc-sub { font-size: 0.78rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
+      '.dcc-sub { font-size: 0.8rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }' +
       '.dcc-right { text-align: right; flex-shrink: 0; }' +
-      '.dcc-val { font-size: 1.45rem; font-weight: 900; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }' +
-      '.dcc-unit { font-size: 0.74rem; font-weight: 700; color: #60a5fa; }';
+      '.dcc-val { font-size: 1.5rem; font-weight: 900; color: var(--text); line-height: 1.1; font-variant-numeric: tabular-nums; }' +
+      '.dcc-unit { font-size: 0.75rem; font-weight: 700; color: #60a5fa; }';
     document.head.appendChild(style);
   }
 
@@ -73,7 +76,6 @@
     var workouts = JSON.parse(localStorage.getItem('user_workouts') || '[]');
     var exHistory = JSON.parse(localStorage.getItem('user_exercise_history') || '{}');
 
-    // Find unique workout names completed today from exercise session history
     var completedNames = {};
     Object.keys(exHistory).forEach(function(key) {
       var sessions = exHistory[key] || [];
@@ -100,6 +102,39 @@
     return { minutes: totalMins, names: workoutLabels };
   }
 
+  function findSummaryGrid(screenWeight) {
+    var wtEl = document.getElementById('statWtVal');
+    var lbmEl = document.getElementById('statLbmVal');
+    if (!wtEl || !lbmEl) return null;
+
+    // Walk up from statWtVal until we reach the common ancestor holding all 3 stat cards
+    var node = wtEl.parentElement;
+    while (node && node !== screenWeight) {
+      if (node.contains(lbmEl)) {
+        return node;
+      }
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function mountCalorieCard(screenWeight, card) {
+    var summaryGrid = findSummaryGrid(screenWeight);
+    if (summaryGrid && summaryGrid.parentNode) {
+      summaryGrid.insertAdjacentElement('afterend', card);
+      return;
+    }
+
+    // Fallback: place directly above the chart card wrapper
+    var chartContainer = document.getElementById('weightChartContainer');
+    var chartCard = chartContainer ? chartContainer.parentElement : null;
+    if (chartCard && chartCard.parentNode) {
+      chartCard.parentNode.insertBefore(card, chartCard);
+    } else {
+      screenWeight.appendChild(card);
+    }
+  }
+
   function renderDailyCalorieCard() {
     injectStyles();
     var screenWeight = document.getElementById('screen-weight');
@@ -109,22 +144,7 @@
     if (!card) {
       card = document.createElement('div');
       card.id = 'dailyCalorieCard';
-
-      // Insert right below the 3 stat cards (statWtVal / statBfVal / statLbmVal)
-      var statEl = document.getElementById('statWtVal');
-      var summaryGrid = statEl ? statEl.closest('.stats-grid, .summary-grid, [class*="stat"]') : null;
-      if (summaryGrid && summaryGrid.parentNode && summaryGrid.parentNode.parentNode === screenWeight) {
-        summaryGrid.parentNode.insertAdjacentElement('afterend', card);
-      } else if (summaryGrid && summaryGrid.parentNode) {
-        summaryGrid.parentNode.insertAdjacentElement('afterend', card);
-      } else {
-        var chartBox = document.getElementById('weightChartContainer');
-        if (chartBox && chartBox.parentNode) {
-          chartBox.parentNode.insertBefore(card, chartBox);
-        } else {
-          screenWeight.appendChild(card);
-        }
-      }
+      mountCalorieCard(screenWeight, card);
     }
 
     var metrics = getLatestBodyMetrics();
@@ -180,7 +200,6 @@
   function initCalorieCard() {
     renderDailyCalorieCard();
 
-    // Refresh whenever Body Comp tab, Check-in save, or Finish Workout is clicked
     document.addEventListener('click', function(e) {
       if (e.target.closest('#navTabWeight, #saveWeightBtn, #editLogSaveBtn, #editLogDeleteBtn, #modalConfirmFinishBtn')) {
         setTimeout(renderDailyCalorieCard, 60);
