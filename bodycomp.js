@@ -708,14 +708,15 @@
   function exportBackup() {
     var payload = {
       app: 'WorkoutTracker',
-      version: 6,
+      version: 7,
       exportedAt: new Date().toISOString(),
       workouts: JSON.parse(localStorage.getItem('user_workouts') || '[]'),
       prHistory: JSON.parse(localStorage.getItem('user_pr_history') || '{}'),
       exerciseHistory: JSON.parse(localStorage.getItem('user_exercise_history') || '{}'),
       customExercises: JSON.parse(localStorage.getItem('user_custom_exercises') || '[]'),
       weightLogs: JSON.parse(localStorage.getItem('user_weight_logs') || '[]'),
-      navyProfile: JSON.parse(localStorage.getItem('user_navy_profile') || '{"sex":"male","height":"","neck":"","waist":"","hip":""}')
+      navyProfile: JSON.parse(localStorage.getItem('user_navy_profile') || '{"sex":"male","height":"","neck":"","waist":"","hip":""}'),
+      calorieSettings: JSON.parse(localStorage.getItem('user_calorie_settings') || 'null')
     };
     var jsonStr = JSON.stringify(payload, null, 2);
     var dateStamp = new Date().toISOString().slice(0, 10);
@@ -770,6 +771,9 @@
           savedProfile = data.navyProfile;
           localStorage.setItem('user_navy_profile', JSON.stringify(savedProfile));
           loadNavyProfileInputs();
+        }
+        if (data.calorieSettings && typeof data.calorieSettings === 'object') {
+          localStorage.setItem('user_calorie_settings', JSON.stringify(data.calorieSettings));
         }
         renderWeightScreen();
         alert('Backup restored! Reloading app...');
