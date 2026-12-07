@@ -360,7 +360,7 @@
     if (!summary) {
       card.innerHTML =
         '<div class="dcc-left">' +
-          '<div class="dcc-title-row"><span class="dcc-label">Today's Maintenance</span></div>' +
+          '<div class="dcc-title-row"><span class="dcc-label">Today&#39;s Maintenance</span></div>' +
           '<div class="dcc-sub">Log weight &amp; tape measurements to calculate Katch-McArdle TDEE</div>' +
         '</div>' +
         '<div class="dcc-right">' +
@@ -381,7 +381,7 @@
     card.innerHTML =
       '<div class="dcc-left">' +
         '<div class="dcc-title-row">' +
-          '<span class="dcc-label">Today's Maintenance</span>' +
+          '<span class="dcc-label">Today&#39;s Maintenance</span>' +
           badgeHtml +
         '</div>' +
         '<div class="dcc-sub">' + subText + '</div>' +
